@@ -9,6 +9,9 @@ All content is in `content/`. After any change run `node Tools/check_content.mjs
 - Fully irregular tense: `over: { pres: [6 forms], pret: [...], impf: [...], subj: [...] }`.
 - Spelling changes (-car, -gar, -zar, -ger, -gir, -guir, -uir, leer/creer/caer) happen by themselves.
 - Add a few hand-checked forms of any new irregular verb to `FIX` in `Tools/check_content.mjs`.
+- **Example sentences (required):** `ex: [[es, en] x3]`, three complements, e.g. abrir `['la ventana', 'open the window']`. The English starts with the bare English verb (it gets conjugated: opened, has opened, was opening). No time words (the tense frames add them), no "tu/su", no amigos/padres/compañeros (used as subjects). `{o}` = gender ending (`cansad{o}`).
+- Flags: `cls: 'st'` for states (ser, tener, saber: different present/imperfect frames), `cls: 'acc'` for accidents (perder, romper: "siempre", wishes in the negative), `neg: 1` negative wishes only, `enPret: 'find out'` English for pret/perfect tenses. Thing subjects for él/ellos (costar, doler): `ex3: {2: [3 templates], 5: [3 templates]}` with `~` for the verb in both languages (`['me ~ la cabeza', 'my head ~']`).
+- Try it: `node Tools/check_content.mjs --sample <verb>` prints one set per tense.
 
 ## A new gap-fill (`content/grammar.js`)
 `{ id: 'sd17', t: 'subj-deseos', s: 'Ojalá ___ mañana.', h: 'nevar', a: 'nieve', o: ['nieva', 'nevará', 'nevó'], w: 'Ojalá → subjunctive.' }`

@@ -65,7 +65,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .pbar{flex:1;height:8px;background:#e7dcc6;border-radius:9px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--green);transition:width .3s}
 /* tres en raya */
 .vs{display:flex;justify-content:center;gap:10px;align-items:center;font-weight:700;flex:none}
-.vs .me{color:var(--sea)}.vs .bo{color:var(--red)}.vs .vsx{color:var(--muted);font-size:13px}
+.vs .me{color:var(--sea)}.vs span{padding:3px 10px;border-radius:999px}.vs .turn{background:#fff;box-shadow:0 0 0 2px currentColor}.vs .bo{color:var(--red)}.vs .vsx{color:var(--muted);font-size:13px}
 .board{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(100%,46dvh,440px);aspect-ratio:1;margin:0 auto;flex:none}
 .cell{border:0;border-radius:12px;background:var(--paper);box-shadow:0 2px 6px rgba(80,60,20,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;line-height:1.15;overflow:hidden}
 .cell b{font-size:clamp(12px,2.2dvh,17px)}.cell span{font-size:clamp(10px,1.6dvh,13px);color:var(--sea)}.cell em{font-size:clamp(10px,1.5dvh,12px);font-style:normal;color:var(--red);font-weight:700}
@@ -103,6 +103,10 @@ button{font:inherit;cursor:pointer;color:inherit}
 .ask{font-size:18px}.ask .pp{padding:2px 9px;border-radius:999px;background:#e7f1f7;color:var(--sea);font-weight:700}
 .ctab{margin:8px auto 0;border-collapse:collapse;font-size:14px}.ctab td{padding:2px 10px;text-align:left}.ctab td:first-child{color:var(--muted);text-align:right}
 .ctab tr.hl td{background:#fff1cc;font-weight:700}
+.exs{margin:8px 0 0;text-align:left;display:flex;flex-direction:column;gap:5px}
+.exs p{margin:0;font-size:clamp(14px,2dvh,16px);line-height:1.3}.exs b{color:var(--sea);background:#fff1cc;border-radius:4px;padding:0 2px}
+.exs small{display:block;color:var(--muted);font-size:clamp(11.5px,1.6dvh,13px);line-height:1.25}
+.tview{border:0;background:none;color:var(--sea);font-weight:700;font-size:13px;padding:4px 8px;margin-top:2px}
 .row2{display:flex;gap:6px}.row2 .btn{flex:1}
 /* rellena */
 .sheet{background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 2px 10px rgba(80,60,20,.1);background-image:repeating-linear-gradient(transparent 0 31px,#eef3f6 31px 32px)}
@@ -169,7 +173,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-11-30 · v0.3';
+const BUILD = '2026-11-30 · v0.3.2';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -515,7 +519,17 @@ function playTarjetas(o) {
     $('#prog').innerHTML = progBar(ci, deck.length);
     helpQ(q);
   }
-  function table() { const c = deck[ci], q = cur(); $('#tbl').innerHTML = `<table class="ctab">${C.table(c.v, q.t).map((f, p) => `<tr class="${p === q.p ? 'hl' : ''}"><td>${C.PERS[p]}</td><td>${esc(f)}</td></tr>`).join('')}</table>`; }
+  // after an answer: 3 example sentences with the asked form (CORE.examples), or the whole tense; the button swaps them
+  let view = 'ex';
+  function table() {
+    const c = deck[ci], q = cur();
+    q.exs = q.exs || C.examples(c.v, q.t, q.p, rnd);
+    $('#tbl').innerHTML = (view === 'ex'
+      ? `<div class="exs">${q.exs.map(e => `<p>${esc(e.b[0])}<b>${esc(e.b[1])}</b>${esc(e.b[2])}<small>${esc(e.en)}</small></p>`).join('')}</div>`
+      : `<table class="ctab">${C.table(c.v, q.t).map((f, p) => `<tr class="${p === q.p ? 'hl' : ''}"><td>${C.PERS[p]}</td><td>${esc(f)}</td></tr>`).join('')}</table>`)
+      + `<button class="tview" id="tview">${view === 'ex' ? '📋 Ver la tabla' : '💬 Ver ejemplos'}</button>`;
+    $('#tview').onclick = () => { view = view === 'ex' ? 'tab' : 'ex'; table(); };
+  }
   function mark(good) { const q = cur(); if (q.retry) return; q.res = good; recForm(q, good); if (good) { right++; snd('ok'); } else { wrong++; snd('bad'); missed.push(q); } }
   function answer(v) {
     const q = cur(), g = grade(v, q.a); mark(g.good);
@@ -585,7 +599,7 @@ function playTres(o) {
   const G = { cells: Array.from({ length: 9 }, () => ({ q: makePrompt(o), own: '' })), state: 'wait', sel: -1, hl: -1, win: null };
   const meFirst = S.tresNext !== 'bot';
   S.tresNext = meFirst ? 'bot' : 'me'; save();
-  screen('⭕ Tres en raya', `<div class="vs"><span class="me">✕ Tú</span><span class="vsx">contra</span><span class="bo">◯ ${bot.e} ${bot.n} · ${B.name}</span></div>
+  screen('⭕ Tres en raya', `<div class="vs"><span class="me">✕ 🙂</span><span class="vsx">contra</span><span class="bo">◯ ${bot.e} ${bot.n} · ${B.name}</span></div>
     <div class="board" id="board"></div><div style="flex:1"></div>
     <div class="panel"><div id="msg" class="msg"></div><div id="qq" class="qline"></div>${ansBox()}</div>`, { cls: 'g-tres' });
   const inp = wireAns(submit);
@@ -598,12 +612,13 @@ function playTres(o) {
     const act = q && (G.state === 'pick' || G.state === 'steal');
     $('#qq').innerHTML = act ? `${G.state === 'steal' ? '<span class="tag">¡Roba!</span> ' : ''}${qLabel(q)}` : '';
     helpQ(act ? q : null);
+    $('.vs .me').classList.toggle('turn', G.state === 'pick' || G.state === 'steal'); $('.vs .bo').classList.toggle('turn', G.state === 'wait');
   }
   function tap(i) {
     if (G.state !== 'pick' || G.cells[i].own) return;
     G.sel = i; draw(); snd('pop'); inp.focus();
   }
-  function myTurn(msg) { G.state = 'pick'; G.sel = -1; G.hl = -1; say(msg || 'Te toca: elige una casilla y conjuga.'); draw(); }
+  function myTurn(msg) { G.state = 'pick'; G.sel = -1; G.hl = -1; say(msg || '👉 Elige una casilla y conjuga.'); draw(); }
   function submit(val) {
     if (G.state !== 'pick' && G.state !== 'steal') return;
     if (G.sel < 0) { say('Primero toca una casilla.'); return; }
@@ -617,7 +632,7 @@ function playTres(o) {
       G.state = 'wait'; say(fb(g, c.q.a)); draw(); later(botTurn, 900);
     } else {
       snd('bad'); G.sel = -1;
-      if (stealing) { const was = c.q.a; c.q = makePrompt(o); G.hl = -1; return myTurn(fb(g, was) + ' No la robas. Te toca.'); }
+      if (stealing) { const was = c.q.a; c.q = makePrompt(o); G.hl = -1; return myTurn(fb(g, was) + ' No la robas. 👉 Elige una casilla.'); }
       G.state = 'wait'; G.hl = i; say(fb(g, c.q.a) + ` · ${bot.n} intenta robarla…`); draw();
       later(() => botSteal(i), think());
     }
@@ -652,7 +667,7 @@ function playTres(o) {
       if (r.ok) {
         c.own = 'O'; snd('pop'); G.hl = -1; draw();
         if (end()) return;
-        myTurn(`${bot.e} ${bot.n}: «${esc(r.said)}» ✓ · Te toca.`);
+        myTurn(`${bot.e} ${bot.n}: «${esc(r.said)}» ✓ · 👉 Elige una casilla.`);
       } else {
         snd('pop'); G.state = 'steal'; G.sel = i; G.hl = -1;
         say(`${bot.e} ${bot.n}: «${esc(r.said)}» ✗ ¡Róbasela! ¿Cuál es la forma correcta?`); draw(); inp.focus();
@@ -680,7 +695,7 @@ function playTres(o) {
     return true;
   }
   draw();
-  if (meFirst) myTurn('Empiezas tú: elige una casilla y conjuga.');
+  if (meFirst) myTurn('👉 Empiezas: elige una casilla y conjuga.');
   else { say(`Empieza ${bot.n}…`); later(botTurn, 900); }
 }
 
@@ -708,7 +723,7 @@ function playBomba(o) {
   function give(i) {
     G.h = i; G.q = makePrompt(o); const tok = ++G.tok, p = P[i];
     drawP();
-    $('#bq').innerHTML = `<div class="yt">${p.me ? '¡Te toca!' : `Le toca a ${esc(p.n)}…`}</div>${bigQ(G.q)}`;
+    $('#bq').innerHTML = `<div class="yt">${p.me ? '💣 ¡Tienes la bomba!' : `Le toca a ${esc(p.n)}…`}</div>${bigQ(G.q)}`;
     helpQ(p.me ? G.q : null);
     $('#bomb').className = 'bomb' + (p.me ? ' mine' : '');
     if (p.me) inp.focus();

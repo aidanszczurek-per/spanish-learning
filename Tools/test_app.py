@@ -49,11 +49,20 @@ def type_answer(pg, ans):
     pg.press('#inp', 'Enter')
 
 
-def play_tarjetas(pg):
+def play_tarjetas(pg, name='', fails=None):
     pg.evaluate("APP.launch('tarjetas', {tenses:['pret','subj','plus'], verbs:'irr', n:3})")
-    for _ in range(40):
+    for i in range(40):
         if modal(pg): return True
         type_answer(pg, pg.evaluate(SOLVE_CARD)[0])
+        if i == 0 and fails is not None:  # example sentences after the first answer
+            if pg.locator('.exs p').count() != 3: fails.append(f'{name}: tarjetas shows no 3 example sentences')
+            if not fits(pg): fails.append(f'{name}: tarjetas with examples scrolls')
+            shot(pg, f'{name}-tarjetas-ejemplos.png')
+            pg.click('#tview')
+            if pg.locator('.ctab').count() != 1: fails.append(f'{name}: tarjetas table toggle broken')
+            if not fits(pg): fails.append(f'{name}: tarjetas with table scrolls')
+            pg.click('#tview')
+            pg.focus('#inp')
         pg.press('#inp', 'Enter')
     return modal(pg)
 
@@ -71,7 +80,7 @@ def play_tres(pg, shoot=None):
         else:
             free = pg.locator('.cell:not(.own-X):not(.own-O)')
             msg = pg.inner_text('#msg')
-            if free.count() and ('elige' in msg.lower() or 'Te toca' in msg or 'Empiezas' in msg):
+            if free.count() and ('elige' in msg.lower()):
                 free.first.click()
         time.sleep(0.05)
     return modal(pg)
@@ -83,7 +92,7 @@ def play_bomba(pg, shoot=None):
     t0 = time.time()
     while time.time() - t0 < 90:
         if modal(pg): return True
-        if 'Te toca' in pg.inner_text('#bq') or 'Otra' in pg.inner_text('#bq'):
+        if 'Tienes la bomba' in pg.inner_text('#bq') or 'Otra' in pg.inner_text('#bq'):
             if shoot and not shot_done:
                 shoot(); shot_done = True
                 if not fits(pg): print('WARN bomba scrolls')
@@ -169,7 +178,7 @@ def main():
             pg.wait_for_selector('.plan')
             if not fits(pg): fails.append(f'{name}: home scrolls')
             shot(pg, f'{name}-home.png')
-            if not play_tarjetas(pg): fails.append(f'{name}: tarjetas did not finish')
+            if not play_tarjetas(pg, name, fails): fails.append(f'{name}: tarjetas did not finish')
             if name == 'phone':
                 pg.evaluate("APP.launch('tarjetas', {tenses:['subj'], verbs:'all', n:4})")
                 shot(pg, 'phone-tarjetas.png')

@@ -18,6 +18,9 @@ Above the answer box: ✍️ type · 🧩 Raíz · 🔢 Opciones (saved in `S.se
 - **Repaso (Tarjetas):** after a wrong answer or "No lo sabía", 📖 Repaso shows the whole tense line by line with English ("yo vi · I saw"), then the same question again (the retry is not recorded).
 - **La bomba** shows the prompt big: person | infinitive | tense.
 
+## Example sentences
+Built, not hand-written: each verb has 3 complements (`ex`), each tense 3 frames with a time marker or lead-in (pres: normalmente / los fines de semana / a menudo; pret: ayer / el sábado pasado / el verano pasado; impf: de pequeño / todos los veranos / cuando sonó el móvil; fut: mañana / la semana que viene / seguro que; cond: con más tiempo / en un mundo ideal / me dijeron que; perf: hoy / esta semana / ya; plus: cuando llegué, ya / nunca… antes / pensaba que; subj: ojalá / quiero que / cuando…, avísame). States (`cls:'st'`) use ahora / todavía / ¿no? and cuando vivía en Londres / antes / en aquella época; accidents (`cls:'acc'`) use siempre / a menudo / casi nunca and negative wishes. Subjects: yo/tú/nosotros/vosotros dropped, él/ella a name (Ane, Iker, Marta, Jon), ellos mis amigos / padres / compañeros; English "you guys" for vosotros. The checker builds all 5,232 forms × 3 rotations.
+
 ## Bots
 | Level | Right | Thinks for | Tres en raya tactics |
 |---|---|---|---|
@@ -27,7 +30,7 @@ Above the answer box: ✍️ type · 🧩 Raíz · 🔢 Opciones (saved in `S.se
 A bot's wrong answer is a believable mistake: the regular form of an irregular verb ("poní"), the wrong person, a nearby tense, or a missing accent. Names are Basque (Iker, Maite, Xabi, Ane, Unai, Nerea).
 
 ## Games
-**Tarjetas (flashcards).** A session of 6–16 verb cards, 3 forms per card. Type the form, or "No lo sé · ver" to see it and mark yourself. After each answer the whole tense table shows with the asked person highlighted. Forms due for review (missed before) come first. Options: tenses, verbs (all, regular, irregular, my weak ones), number of cards.
+**Tarjetas (flashcards).** A session of 6–16 verb cards, 3 forms per card. Type the form, or "No lo sé · ver" to see it and mark yourself. After each answer (right, wrong or "No lo sé") the card shows 3 example sentences with the asked form in bold and natural English below; "📋 Ver la tabla" swaps to the whole tense table (the choice stays for the session). Forms due for review (missed before) come first. Options: tenses, verbs (all, regular, irregular, my weak ones), number of cards.
 
 **Tres en raya (noughts and crosses with steals).** Each square holds a prompt (verb · person · tense). You are ✕. Choose a square and conjugate: right wins it. Wrong: the correct form shows and the bot tries to steal that square; if it also misses, the square gets a new prompt. Then the bot takes its normal turn. If the bot misses on its turn, you get to steal it, then take your own turn. Who starts alternates between games. Results per level are kept.
 

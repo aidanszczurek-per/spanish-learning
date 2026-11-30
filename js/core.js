@@ -282,7 +282,137 @@
     return s + ' ' + vp + (tail ? ' ' + tail : '');
   }
 
-  const CORE = { PERS, TENSES, T_NAME, T_SHORT, T_EN, BOTS, conj, table, participle, isIrregular, check, norm, plain, wrongAnswer, botTry, split, chips, choices, english };
+  // ---- Example sentences: CORE.examples(v, t, p, rnd) -> 3 x {es, en, b:[before, form, after]} ----
+  // Built from the verb's `ex` complements ([es, en]; en starts with the English base verb) and
+  // the tense frames below. Verb flags: cls 'st' (state) or 'acc' (accident); neg (wishes negated);
+  // ex3 {2:[], 5:[]} thing-subject templates (~ = verb). See notes/design-doc.md "Example sentences".
+  Object.assign(EN_IRR, { wear: ['wore', 'worn'], lay: ['laid', 'laid'], prefer: ['preferred', 'preferred'], chat: ['chatted', 'chatted'] });
+  const EN_DBL = ['run', 'swim', 'stop', 'plan', 'get', 'put', 'begin', 'forget', 'win', 'sit', 'shop', 'chat', 'travel', 'set', 'prefer'];
+  function enIng(b) {
+    if (/ie$/.test(b)) return b.slice(0, -2) + 'ying';
+    if (/[^e]e$/.test(b) && b !== 'be') return b.slice(0, -1) + 'ing';
+    return EN_DBL.includes(b) ? b + b.slice(-1) + 'ing' : b + 'ing';
+  }
+  // English verb phrase: {w: words, aux: adverbs go after the first word}
+  function enV(b, kind, p) {
+    const s3 = p === 2, was = p === 0 || p === 2 ? 'was' : 'were';
+    if (b === 'can') return {
+      pres: { w: ['can'], aux: 1 }, presneg: { w: ["can't"], aux: 1 }, past: { w: [was, 'able to'], aux: 1 }, prog: { w: [was, 'able to'], aux: 1 },
+      used: { w: ['used to be able to'] }, will: { w: ['will', 'be able to'], aux: 1 }, would: { w: ['could'], aux: 1 },
+      have: { w: [s3 ? 'has' : 'have', 'been able to'], aux: 1 }, had: { w: ['had', 'been able to'], aux: 1 }, to: { w: ['to be able to'] }
+    }[kind];
+    if (b === 'be' && /^(pres|presneg|past|prog)$/.test(kind)) return {
+      pres: { w: [['am', 'are', 'is', 'are', 'are', 'are'][p]], aux: 1 },
+      presneg: { w: [p === 0 ? 'am not' : s3 ? "isn't" : "aren't"], aux: 1 }, past: { w: [was], aux: 1 }, prog: { w: [was], aux: 1 }
+    }[kind];
+    return {
+      pres: { w: [s3 ? en3(b) : b] }, presneg: { w: [s3 ? "doesn't" : "don't", b], aux: 1 }, past: { w: [enPast(b)] },
+      prog: { w: [was, enIng(b)], aux: 1 }, used: { w: ['used to', b] }, will: { w: ['will', b], aux: 1 }, would: { w: ['would', b], aux: 1 },
+      have: { w: [s3 ? 'has' : 'have', enPP(b)], aux: 1 }, had: { w: ['had', enPP(b)], aux: 1 }, to: { w: ['to', b] }
+    }[kind];
+  }
+  function enVP(b, kind, p, adv) {
+    const r = enV(b, kind, p), w = r.w.slice();
+    if (adv) w.splice(r.aux ? 1 : 0, 0, adv);
+    return { s: w.join(' '), aux: r.aux };
+  }
+  const CONTR = { am: "'m", are: "'re", will: "'ll", would: "'d", have: "'ve", had: "'d" };
+  function enClause(subj, vp) {
+    const m = vp.s.match(/^(\w+)(.*)$/);
+    if (vp.aux && /^(I|you|we)$/.test(subj) && m && CONTR[m[1]] && !(subj !== 'I' && m[1] === 'am')) return subj + CONTR[m[1]] + m[2];
+    return subj + ' ' + vp.s;
+  }
+  const EX_NAMES = [['Ane', 'a'], ['Iker', 'o'], ['Marta', 'a'], ['Jon', 'o']];
+  const EX_PL = [['mis amigos', 'my friends'], ['mis padres', 'my parents'], ['mis compañeros', 'my classmates']];
+  const EN_OBJ = ['me', 'you', '', 'us', 'you guys', ''];
+  const EN_SUB = ['I', 'you', '', 'we', 'you guys', ''];
+  // Frames per tense. es: [lead, after]; en: kind, adv (mid), lead, tail. Functions get the context c.
+  const FR = {
+    pres: {
+      '': [{ es: ['Normalmente '], k: 'pres', adv: 'usually' }, { es: ['', ' los fines de semana'], k: 'pres', tail: 'at weekends' }, { es: ['', ' a menudo'], k: 'pres', adv: 'often' }],
+      st: [{ es: ['Ahora '], k: 'pres', tail: 'now' }, { es: ['|todavía '], k: 'pres', adv: 'still' }, { es: ['', ', ¿no?'], k: 'pres', tail: ', right?' }],
+      acc: [{ es: ['|siempre '], k: 'pres', adv: 'always' }, { es: ['', ' a menudo'], k: 'pres', adv: 'often' }, { es: ['|casi nunca '], k: 'pres', adv: 'hardly ever' }]
+    },
+    pret: [{ es: ['Ayer '], k: 'past', tail: 'yesterday' }, { es: ['', ' el sábado pasado'], k: 'past', tail: 'last Saturday' }, { es: ['El verano pasado, '], k: 'past', lead: 'Last summer, ' }],
+    impf: {
+      '': [
+        { es: c => ['De pequeñ' + (c.pl ? 'os' : c.g) + ', '], k: 'used', lead: c => c.pl ? 'As children, ' : 'As a child, ' },
+        { es: ['', ' todos los veranos'], k: 'used', tail: 'every summer' },
+        { es: ['Cuando sonó el móvil, '], k: 'prog', lead: 'When the phone rang, ' }],
+      st: [
+        { es: c => ['Cuando |' + conj({ inf: 'vivir' }, 'impf', c.t3 ? 0 : c.p) + ' en Londres, '], k: 'past', pron: 1,
+          lead: c => 'When ' + (c.t3 ? 'I' : c.enS) + ' lived in London, ' },
+        { es: ['Antes '], k: 'used' },
+        { es: ['En aquella época, '], k: 'past', lead: 'Back then, ' }],
+      acc: [null, null, { es: ['En aquella época, ', ' a menudo'], k: 'past', adv: 'often', lead: 'Back then, ' }]
+    },
+    fut: [{ es: ['Mañana '], k: 'will', tail: 'tomorrow' }, { es: ['', ' la semana que viene'], k: 'will', tail: 'next week' }, { es: ['Seguro que '], k: 'will', lead: "I'm sure " }],
+    cond: [{ es: ['Con más tiempo, '], k: 'would', lead: 'With more time, ' }, { es: ['En un mundo ideal, '], k: 'would', lead: 'In an ideal world, ' }, { es: ['Me dijeron que '], k: 'would', lead: 'They told me ' }],
+    perf: [{ es: ['Hoy '], k: 'have', tail: 'today' }, { es: ['', ' esta semana'], k: 'have', tail: 'this week' }, { es: ['|ya '], k: 'have', adv: 'already' }],
+    plus: [
+      { es: c => [c.p === 0 ? 'Cuando llegaste, |ya ' : 'Cuando llegué, |ya '], k: 'had', adv: 'already', lead: c => c.p === 0 ? 'When you arrived, ' : 'When I arrived, ' },
+      { es: ['|nunca ', ' antes'], k: 'had', adv: 'never', tail: 'before' },
+      { es: ['Pensaba que '], k: 'had', lead: 'I thought ' }],
+    subj: [
+      { es: c => [c.neg ? 'Ojalá |no ' : 'Ojalá '], k: c => c.neg ? 'presneg' : 'pres', lead: 'I hope ' },
+      { es: c => [(c.p === 0 ? 'Mis padres ' : '') + (c.neg ? (c.p === 0 ? 'no quieren' : 'No quiero') : (c.p === 0 ? 'quieren' : 'Quiero')) + ' que '], k: 'to', obj: 1,
+        lead: c => (c.p === 0 ? 'My parents ' : 'I ') + (c.neg ? "don't want " : 'want ') },
+      { es: c => ['Cuando ', ', ' + (c.t3 || c.p === 0 ? 'te aviso' : c.p === 3 ? 'te avisamos' : c.p === 4 ? 'avisadme' : 'avísame')], k: 'pres', lead: 'When ',
+        tail: c => ', ' + (c.t3 || c.p === 0 ? "I'll let you know" : c.p === 3 ? "we'll let you know" : 'let me know') }]
+  };
+  const val = (x, c) => typeof x === 'function' ? x(c) : x;
+  function frame(t, cls, i) {
+    const f = FR[t];
+    if (Array.isArray(f)) return f[i];
+    return (f[cls] && f[cls][i]) || f[''][i];
+  }
+  const cap = s => s.replace(/^([^\p{L}]*)(\p{L})/u, (m, a, b) => a + b.toUpperCase());
+  function examples(v, t, p, rnd) {
+    rnd = rnd || Math.random;
+    const form = conj(v, t, p), out = [], off = Math.floor(rnd() * 3);
+    const t3 = v.ex3 && v.ex3[p], items = t3 || v.ex;
+    for (let i = 0; i < 3; i++) {
+      const name = EX_NAMES[Math.floor(rnd() * EX_NAMES.length)], pl = EX_PL[Math.floor(rnd() * EX_PL.length)];
+      const c = { p, t3: !!t3, enS: p === 2 ? name[0] : p === 5 ? pl[1] : EN_SUB[p], neg: !!(v.neg || v.cls === 'acc'), pl: !t3 && p >= 3, g: p === 2 && !t3 ? name[1] : 'o' };
+      const fr = frame(t, v.cls || '', i), es = val(fr.es, c);
+      if (!items) { // fallback: no complements for this verb
+        const L = es[0].replace('|', '');
+        out.push({ b: [cap(L), L ? form : cap(form), (es[1] || '') + '.'], en: cap(english(v, t, p)) + '.' });
+        continue;
+      }
+      const it = items[(i + off) % items.length];
+      const sEs = t3 ? '' : p === 2 ? name[0] + ' ' : p === 5 ? pl[0] + ' ' : '';
+      const gEs = it[0].replace(/\{o\}/g, p >= 3 && !t3 ? 'os' : c.g);
+      const [a, b] = gEs.includes('~') ? gEs.split('~') : ['', ' ' + gEs];
+      // a template's words before ~: a subject part ("el café", "a Ane") and clitics ("le") that stay next to the verb
+      const cl = (a.match(/(?:^|\s)((?:(?:me|te|se|le|nos|os|les) )*)$/) || ['', ''])[1], sub = sEs + a.slice(0, a.length - cl.length);
+      const L = fr.pron && t3 ? es[0].replace('|', '') : es[0]; // 'Cuando vivía en Londres' never takes a thing subject
+      const pre = cap((L.includes('|') ? L.replace('|', sub) : L + sub) + cl), post = b + (es[1] || ''), f = /\p{L}/u.test(pre) ? form : cap(form);
+      // English
+      let enT = it[1], base, rest = '';
+      if (t3) base = v.ex[0][1].split(' ')[0]; // template: English verb from the first complement
+      else {
+        if (/^(pret|perf|plus)$/.test(t) && v.enPret) enT = v.enPret + enT.replace(/^\S+/, ''); // saber: knew -> found out
+        const k = enT.indexOf(' '); base = k < 0 ? enT : enT.slice(0, k); rest = k < 0 ? '' : enT.slice(k + 1);
+      }
+      const kind = val(fr.k, c), vp = enVP(base, kind, t3 ? (p === 5 ? 5 : 2) : p, fr.adv);
+      let core;
+      if (t3) core = enT.replace('~', vp.s);
+      else {
+        const subj = fr.pron && (p === 2 || p === 5) ? (p === 5 ? 'they' : name[1] === 'a' ? 'she' : 'he') : p === 2 ? name[0] : p === 5 ? pl[1] : fr.obj ? EN_OBJ[p] : EN_SUB[p];
+        core = (fr.obj ? subj + ' ' + vp.s : enClause(subj, vp)) + (rest ? ' ' + rest : '');
+      }
+      const tail = val(fr.tail, c) || '';
+      let en = (val(fr.lead, c) || '') + core + (tail ? (tail[0] === ',' ? tail : ' ' + tail) : '');
+      en = cap(en); if (!/[?!.]$/.test(en)) en += '.';
+      const end = /[?!]$/.test(post) ? '' : '.';
+      out.push({ b: [pre, f, post + end], en });
+    }
+    out.forEach(o => { o.es = o.b.join(''); });
+    return out;
+  }
+
+  const CORE = { PERS, TENSES, T_NAME, T_SHORT, T_EN, BOTS, conj, table, participle, isIrregular, check, norm, plain, wrongAnswer, botTry, split, chips, choices, english, examples };
   if (typeof module !== 'undefined' && module.exports) module.exports = CORE;
   else root.CORE = CORE;
 })(this);

@@ -73,6 +73,37 @@ for (const line of FIX) {
   if (got !== want) bad(`conj ${inf} ${t} ${p}: got "${got}", want "${want}"`);
 }
 
+// ---- example sentences (Tarjetas): every verb x tense x person, every complement rotation ----
+let exN = 0;
+const exText = s => typeof s === 'string' && s.trim() && !/undefined|NaN|null|[~{}|]|\s{2}|\s[.,?]/.test(s);
+for (const v of VERBS) {
+  if (!Array.isArray(v.ex) || v.ex.length !== 3) { bad(`verb ${v.inf}: needs ex with 3 complements`); continue; }
+  v.ex.forEach(e => { if (!Array.isArray(e) || !e[0] || !e[1] || /\s$|^\s/.test(e[0] + e[1])) bad(`verb ${v.inf}: bad ex item ${JSON.stringify(e)}`); });
+  if (v.cls && !['st', 'acc'].includes(v.cls)) bad(`verb ${v.inf}: cls must be 'st' or 'acc'`);
+  if (v.ex3) for (const p of Object.keys(v.ex3)) {
+    if (!['2', '5'].includes(p) || v.ex3[p].length !== 3) bad(`verb ${v.inf}: ex3 needs keys 2 and 5 with 3 templates each`);
+    v.ex3[p].forEach(e => { if (!e[0].includes('~') || !e[1].includes('~')) bad(`verb ${v.inf}: ex3 template without ~: ${e}`); });
+  }
+  for (const t of CORE.TENSES) for (let p = 0; p < 6; p++) for (let off = 0; off < 3; off++) {
+    const r = (off + 0.5) / 3, list = CORE.examples(v, t, p, () => r), form = CORE.conj(v, t, p);
+    if (list.length !== 3 || new Set(list.map(e => e.es)).size !== 3) bad(`examples ${v.inf} ${t} ${p}: not 3 different sentences`);
+    for (const e of list) {
+      exN++;
+      if (e.b[1].toLowerCase() !== form.toLowerCase()) bad(`examples ${v.inf} ${t} ${p}: form "${e.b[1]}" is not "${form}"`);
+      if (!exText(e.es) || !exText(e.en) || !/^[¿¡]?[A-ZÁÉÍÓÚÑ]/.test(e.es) || !/^[A-Z]/.test(e.en) || !/[.?!]$/.test(e.es) || !/[.?!]$/.test(e.en))
+        bad(`examples ${v.inf} ${t} ${p}: "${e.es}" / "${e.en}"`);
+    }
+  }
+}
+const sampleAt = process.argv.indexOf('--sample');
+if (sampleAt > 0) { // node Tools/check_content.mjs --sample abrir tener : 1 sentence set per tense, random person
+  for (const inf of process.argv.slice(sampleAt + 1)) for (const t of CORE.TENSES) {
+    const p = Math.floor(Math.random() * 6);
+    console.log(`${inf} · ${CORE.T_SHORT[t]} · ${CORE.PERS[p]}`);
+    CORE.examples(V[inf], t, p).forEach(e => console.log(`   ${e.es}  |  ${e.en}`));
+  }
+}
+
 // ---- grammar ----
 const gTopics = new Set(GRAMMAR_TOPICS.map(t => t.id));
 const gIds = new Set();
@@ -142,4 +173,4 @@ if (errs.length) {
   process.exit(1);
 }
 const words = Object.values(VOCAB).reduce((n, l) => n + l.length, 0);
-console.log(`OK: ${VERBS.length} verbs (${fixN} hand-checked forms), ${GRAMMAR.length} gap-fills in ${gTopics.size} topics, ${words} words in ${vTopics.size} topics, ${PLAN.length} plan days. Bots: ${botLine.join(', ')}.`);
+console.log(`OK: ${VERBS.length} verbs (${fixN} hand-checked forms, ${exN} example sentences), ${GRAMMAR.length} gap-fills in ${gTopics.size} topics, ${words} words in ${vTopics.size} topics, ${PLAN.length} plan days. Bots: ${botLine.join(', ')}.`);
