@@ -186,7 +186,103 @@
     return { ok: false, said: wrongAnswer(v, t, p, rnd), right };
   }
 
-  const CORE = { PERS, TENSES, T_NAME, T_SHORT, T_EN, BOTS, conj, table, participle, isIrregular, check, norm, plain, wrongAnswer, botTry };
+  // ---- help: stem + ending chips, multiple choice ----
+  const ENDS = [...new Set([].concat(
+    ...Object.values(END).map(o => [].concat(o.ar, o.er, o.ir)), STRONG, FUT, COND,
+    ['eron', 'yó', 'yeron', 'íste', 'ímos', 'ísteis', 'ais', 'is', 'mos']))].sort((a, b) => b.length - a.length);
+  // split a form into the part to learn as a "stem" and its ending
+  // simple tenses: muer|en, mur|ieron, tendr|é. Compound: "han " | "muerto"
+  function split(form, t) {
+    let pre = '', w = form;
+    const m = w.match(/^(me|te|se|nos|os) /);
+    if (m) { pre = m[0]; w = w.slice(pre.length); }
+    if (t === 'perf' || t === 'plus') { const i = w.indexOf(' '); return { stem: pre + w.slice(0, i + 1), end: w.slice(i + 1), ok: true }; }
+    let e = ENDS.find(x => w.endsWith(x) && w.length - x.length >= 2), ok = !!e;
+    if (!e) e = w.length > 2 ? w.slice(-1) : '';
+    return { stem: pre + w.slice(0, w.length - e.length), end: e, ok };
+  }
+  function uniq(list, not) { const out = []; list.forEach(x => { if (x && x !== not && !out.includes(x)) out.push(x); }); return out; }
+  function shuf(a, rnd) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const NEAR = { pres: ['subj', 'pret'], pret: ['impf', 'pres'], impf: ['pret', 'cond'], fut: ['cond', 'pres'], cond: ['fut', 'impf'], perf: ['plus', 'pret'], plus: ['perf', 'impf'], subj: ['pres', 'fut'] };
+  // returns { stems:[4 max], ends:[4 max], right:{stem,end} } with the right ones mixed in
+  function chips(v, t, p, rnd) {
+    rnd = rnd || Math.random;
+    const right = split(conj(v, t, p), t), I = info(v);
+    const others = [];
+    [0, 1, 2, 3, 4, 5].forEach(q => { if (q !== p) others.push([v, t, q]); });
+    NEAR[t].forEach(n => others.push([v, n, p]));
+    if (isIrregular(v)) others.unshift([{ inf: v.inf }, t, p]);
+    const sp = others.map(([vv, tt, pp]) => { try { return split(conj(vv, tt, pp), t === 'perf' || t === 'plus' ? t : tt); } catch (e) { return null; } }).filter(s => s && s.ok);
+    // compound tenses: the right auxiliary matters for the "stem", the participle for the "ending"
+    let stems = uniq(sp.map(s => s.stem), right.stem);
+    if (stems.length < 2 && t !== 'perf' && t !== 'plus') {
+      const s = right.stem; // regular verbs: invent believable stem-change slips
+      stems = uniq(stems.concat([lastSwap(s, 'e', 'ie'), lastSwap(s, 'o', 'ue'), lastSwap(s, 'e', 'i'), lastSwap(s, 'a', 'e')]), s);
+    }
+    let ends = uniq(sp.map(s => s.end), right.end);
+    if (t !== 'perf' && t !== 'plus') {
+      const other = { ar: ['er', 'ir'], er: ['ar', 'ir'], ir: ['ar', 'er'] }[I.cls] || [];
+      if (END[t]) other.forEach(c => ends.push(END[t][c][p]));
+      ends = uniq(ends, right.end);
+    } else {
+      const pp = participle(v), reg = participle({ inf: v.inf });
+      ends = uniq([reg, pp.replace(/o$/, 'a'), pp.replace(/o$/, 'os')].concat(ends), right.end);
+    }
+    return {
+      right,
+      stems: shuf([right.stem].concat(shuf(stems, rnd).slice(0, 3)), rnd),
+      ends: shuf([right.end].concat(shuf(ends, rnd).slice(0, 3)), rnd)
+    };
+  }
+  // 4 whole forms for multiple choice: the right one plus believable mistakes
+  function choices(v, t, p, rnd) {
+    rnd = rnd || Math.random;
+    const right = conj(v, t, p), out = [right];
+    for (let g = 0; g < 40 && out.length < 4; g++) {
+      const w = g < 25 ? wrongAnswer(v, t, p, rnd) : conj(v, t, (p + 1 + g) % 6);
+      if (!out.some(x => norm(x) === norm(w))) out.push(w);
+    }
+    return shuf(out, rnd);
+  }
+
+  // ---- English meaning of a form: "yo morí" -> "I died" ----
+  const EN_IRR = {
+    speak: ['spoke', 'spoken'], buy: ['bought', 'bought'], take: ['took', 'taken'], forget: ['forgot', 'forgotten'], win: ['won', 'won'],
+    spend: ['spent', 'spent'], meet: ['met', 'met'], have: ['had', 'had'], find: ['found', 'found'], tell: ['told', 'told'], cost: ['cost', 'cost'],
+    eat: ['ate', 'eaten'], drink: ['drank', 'drunk'], understand: ['understood', 'understood'], sell: ['sold', 'sold'], run: ['ran', 'run'],
+    read: ['read', 'read'], break: ['broke', 'broken'], come: ['came', 'come'], give: ['gave', 'given'], lose: ['lost', 'lost'], hurt: ['hurt', 'hurt'],
+    write: ['wrote', 'written'], go: ['went', 'gone'], feel: ['felt', 'felt'], sleep: ['slept', 'slept'], choose: ['chose', 'chosen'], build: ['built', 'built'],
+    be: ['was', 'been'], see: ['saw', 'seen'], know: ['knew', 'known'], hear: ['heard', 'heard'], say: ['said', 'said'], do: ['did', 'done'],
+    make: ['made', 'made'], put: ['put', 'put'], leave: ['left', 'left'], bring: ['brought', 'brought'], fall: ['fell', 'fallen'], think: ['thought', 'thought'],
+    wake: ['woke', 'woken'], sing: ['sang', 'sung'], swim: ['swam', 'swum'], get: ['got', 'got'], begin: ['began', 'begun'], learn: ['learnt', 'learnt'],
+    pay: ['paid', 'paid'], drive: ['drove', 'driven'], seem: ['seemed', 'seemed'], travel: ['travelled', 'travelled'], plan: ['planned', 'planned'], stop: ['stopped', 'stopped']
+  };
+  const EN_SUBJ = ['I', 'you', 'he / she', 'we', 'you (all)', 'they'];
+  function enParts(v) {
+    const g = String(v.en || '').split(/,\s*/).map(s => s.replace(/\s*\([^)]*\)/g, '').trim()).find(s => /^to /.test(s));
+    const words = (g || 'to do').slice(3).split(' ');
+    return { base: words[0], tail: words.slice(1).join(' ') };
+  }
+  function enPast(b) { if (EN_IRR[b]) return EN_IRR[b][0]; if (/e$/.test(b)) return b + 'd'; if (/[^aeiou]y$/.test(b)) return b.slice(0, -1) + 'ied'; return b + 'ed'; }
+  function enPP(b) { return EN_IRR[b] ? EN_IRR[b][1] : enPast(b); }
+  function en3(b) { if (b === 'have') return 'has'; if (b === 'be') return 'is'; if (/(s|sh|ch|x|o)$/.test(b)) return b + 'es'; if (/[^aeiou]y$/.test(b)) return b.slice(0, -1) + 'ies'; return b + 's'; }
+  function english(v, t, p) {
+    const { base: b, tail } = enParts(v), s = EN_SUBJ[p], he = p === 2;
+    let vp;
+    switch (t) {
+      case 'pres': vp = b === 'be' ? ['am', 'are', 'is', 'are', 'are', 'are'][p] : he ? en3(b) : b; break;
+      case 'pret': vp = b === 'be' ? (p === 0 || he ? 'was' : 'were') : enPast(b); break;
+      case 'impf': vp = 'used to ' + b; break;
+      case 'fut': vp = 'will ' + b; break;
+      case 'cond': vp = 'would ' + b; break;
+      case 'perf': vp = (he ? 'has ' : 'have ') + enPP(b); break;
+      case 'plus': vp = 'had ' + enPP(b); break;
+      case 'subj': return 'that ' + s + ' ' + b + (tail ? ' ' + tail : '');
+    }
+    return s + ' ' + vp + (tail ? ' ' + tail : '');
+  }
+
+  const CORE = { PERS, TENSES, T_NAME, T_SHORT, T_EN, BOTS, conj, table, participle, isIrregular, check, norm, plain, wrongAnswer, botTry, split, chips, choices, english };
   if (typeof module !== 'undefined' && module.exports) module.exports = CORE;
   else root.CORE = CORE;
 })(this);

@@ -17,6 +17,14 @@ SOLVE = """(sel) => { const el=document.querySelector(sel); if(!el) return null;
   let t = em ? Object.keys(CORE.T_SHORT).find(k=>CORE.T_SHORT[k]===em.textContent)
              : Object.keys(CORE.T_NAME).find(k=>CORE.T_NAME[k]===bt[bt.length-1].textContent);
   return CORE.conj(v,t,p); }"""
+# the big Bomba prompt: person | infinitive | tense
+SOLVE_BIG = """() => { const el=document.querySelector('#bq .bigq'); if(!el) return null;
+  const v=VERBS.find(x=>x.inf===el.querySelector('.bv').textContent), p=CORE.PERS.indexOf(el.querySelector('.bp').textContent);
+  const t=Object.keys(CORE.T_SHORT).find(k=>CORE.T_SHORT[k]===el.querySelector('.bt').textContent); return CORE.conj(v,t,p); }"""
+# the Tarjetas prompt
+SOLVE_CARD = """() => { const inf=document.querySelector('.fhead .inf').textContent, a=document.querySelector('.ask');
+   const p=CORE.PERS.indexOf(a.querySelector('.pp').textContent), tn=a.querySelector('b').textContent;
+   const t=Object.keys(CORE.T_NAME).find(k=>CORE.T_NAME[k]===tn); return [CORE.conj(VERBS.find(v=>v.inf===inf),t,p), t]; }"""
 
 
 def serve():
@@ -45,11 +53,7 @@ def play_tarjetas(pg):
     pg.evaluate("APP.launch('tarjetas', {tenses:['pret','subj','plus'], verbs:'irr', n:3})")
     for _ in range(40):
         if modal(pg): return True
-        ans = pg.evaluate(
-            """() => { const inf=document.querySelector('.fhead .inf').textContent, a=document.querySelector('.ask');
-               const p=CORE.PERS.indexOf(a.querySelector('.pp').textContent), tn=a.querySelector('b').textContent;
-               const t=Object.keys(CORE.T_NAME).find(k=>CORE.T_NAME[k]===tn); return CORE.conj(VERBS.find(v=>v.inf===inf),t,p); }""")
-        type_answer(pg, ans)
+        type_answer(pg, pg.evaluate(SOLVE_CARD)[0])
         pg.press('#inp', 'Enter')
     return modal(pg)
 
@@ -58,7 +62,9 @@ def play_tres(pg, shoot=None):
     pg.evaluate("APP.launch('tres', {tenses:['pres','pret'], verbs:'all', diff:'easy'})")
     for i in range(200):
         if modal(pg): return True
-        if i == 6 and shoot: shoot()
+        if i == 6 and shoot:
+            shoot()
+            if not fits(pg): print('WARN tres scrolls')
         q = pg.locator('#qq .q')
         if q.count():
             type_answer(pg, pg.evaluate(SOLVE, '#qq .q'))
@@ -78,8 +84,10 @@ def play_bomba(pg, shoot=None):
     while time.time() - t0 < 90:
         if modal(pg): return True
         if 'Te toca' in pg.inner_text('#bq') or 'Otra' in pg.inner_text('#bq'):
-            if shoot and not shot_done: shoot(); shot_done = True
-            try: type_answer(pg, pg.evaluate(SOLVE, '#bq .q'))
+            if shoot and not shot_done:
+                shoot(); shot_done = True
+                if not fits(pg): print('WARN bomba scrolls')
+            try: type_answer(pg, pg.evaluate(SOLVE_BIG))
             except Exception: pass
         time.sleep(0.03)
     return modal(pg)
@@ -110,6 +118,38 @@ def play_empareja(pg, emode, shoot=None):
     return modal(pg)
 
 
+def play_help(pg, name, fails):
+    """help bar: stem + ending chips, multiple choice, and the Repaso window"""
+    pg.evaluate("APP.S.set.help='stem'; APP.launch('tarjetas', {tenses:['pret'], verbs:'irr', n:2})")
+    ans, t = pg.evaluate(SOLVE_CARD)
+    sp = pg.evaluate("([a,t]) => CORE.split(a,t)", [ans, t])
+    pg.locator(f'.hk[data-st="{sp["stem"]}"]').click()
+    if sp['end']: pg.locator(f'.hk[data-en="{sp["end"]}"]').click()
+    if name == 'phone': shot(pg, 'phone-tarjetas-stem.png')
+    if not fits(pg): fails.append(f'{name}: tarjetas with stem chips scrolls')
+    pg.click('#go')
+    if 'Correcto' not in pg.inner_text('#msg'): fails.append(f'{name}: stem chips did not build {ans} ({pg.input_value("#inp")})')
+    pg.click('#nx')
+    pg.locator('.hmb[data-hm="opts"]').click()
+    ans = pg.evaluate(SOLVE_CARD)[0]
+    b = pg.locator(f'.hk.ho[data-op="{ans}"]')
+    b.click()
+    if name == 'phone': shot(pg, 'phone-tarjetas-opts.png')
+    if not fits(pg): fails.append(f'{name}: tarjetas with options scrolls')
+    b.click()
+    if 'Correcto' not in pg.inner_text('#msg'): fails.append(f'{name}: option answer not accepted')
+    pg.click('#nx')
+    pg.click('#reveal'); pg.click('#no'); pg.click('#rep')
+    time.sleep(0.6)  # test mode: lines appear every 30 ms
+    if name == 'phone': shot(pg, 'phone-repaso.png')
+    if pg.locator('.rr').count() != 6: fails.append(f'{name}: repaso did not show 6 lines')
+    pg.click('#rNx')
+    if modal(pg) or not pg.locator('#reveal').is_visible(): fails.append(f'{name}: repaso did not return to the question')
+    type_answer(pg, pg.evaluate(SOLVE_CARD)[0])
+    if 'Correcto' not in pg.inner_text('#msg'): fails.append(f'{name}: retry after repaso failed')
+    pg.evaluate("APP.S.set.help='stem'")
+
+
 def fits(pg):
     return pg.evaluate("(()=>{const m=document.querySelector('.main');return m.scrollHeight<=m.clientHeight+1})()")
 
@@ -133,6 +173,7 @@ def main():
             if name == 'phone':
                 pg.evaluate("APP.launch('tarjetas', {tenses:['subj'], verbs:'all', n:4})")
                 shot(pg, 'phone-tarjetas.png')
+            play_help(pg, name, fails)
             if not play_tres(pg, (lambda: shot(pg, f'{name}-tres.png'))): fails.append(f'{name}: tres did not finish')
             if not play_bomba(pg, (lambda: shot(pg, 'phone-bomba.png')) if name == 'phone' else None): fails.append(f'{name}: bomba did not finish')
             if not play_rellena(pg, 'pick' if name == 'phone' else 'type'): fails.append(f'{name}: rellena did not finish')

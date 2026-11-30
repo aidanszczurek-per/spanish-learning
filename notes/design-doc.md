@@ -10,6 +10,14 @@ Level and focus: B1, Spain Spanish. Grammar: present subjunctive (querer/esperar
 - A missing accent or ñ counts as right but shows "✓ Casi" with the correct spelling. Ajustes → "Acentos estrictos" makes it wrong instead.
 - Every verb answer is recorded per form (verb + tense + person): right/wrong counts and a spaced-repetition box (0 to 5, next due now, 10 min, 1, 3, 7, 21 days). Forms missed often are "Mis débiles".
 
+## Help bar (all typing games)
+Above the answer box: ✍️ type · 🧩 Raíz · 🔢 Opciones (saved in `S.set.help`, default Raíz; also in Ajustes).
+- **Raíz:** 4 stem chips (right stem + believable wrong ones: other persons, near tenses, the "regularised" form, invented stem-change slips) and 4 ending chips (other persons, other verb class). Tap a stem then an ending, or type the rest, then OK. Compound tenses: auxiliary chips + participle chips.
+- **Opciones:** 4 whole forms, tap twice to answer. A right answer here does not move the form up a spaced-repetition box.
+- Rellena (typed) gets half-word prefixes and its own wrong options.
+- **Repaso (Tarjetas):** after a wrong answer or "No lo sabía", 📖 Repaso shows the whole tense line by line with English ("yo vi · I saw"), then the same question again (the retry is not recorded).
+- **La bomba** shows the prompt big: person | infinitive | tense.
+
 ## Bots
 | Level | Right | Thinks for | Tres en raya tactics |
 |---|---|---|---|
