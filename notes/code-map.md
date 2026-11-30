@@ -23,7 +23,7 @@ Search this file for a feature before working on it.
 - **Prompts:** `pool(o)` verbs for a filter, `makePrompt(o)` → `{v, t, p, a}` (avoids the last 14 repeats; `verbs:'weak'` draws 70% from `weakForms`).
 - **Screens:** `home()`, `setup(game)` (fields from `FIELDS[game]` and `F`; text from `INTRO`), `launch(game, o)`, `progress()`, `settings()`.
 - **Plan:** `dayPlan(n)`, `dayActs(n)` (the 4 activities with their options), `startAct(i)` (passes `plan: i` in the options so `endModal` marks it done).
-- **Games:** `playTarjetas` (+ `buildDeck`; `table()` draws the examples or the tense table, `view` remembers which), `playTres` (+ `LINES`; states pick/steal/wait/over), `playBomba` (round/give/botAct/explode; `G.tok` stops old bot timers acting after a pass or explosion), `playRellena` (+ `pickGram`), `playEmpareja`.
+- **Games:** `playTarjetas` (+ `buildDeck`, `mixDeck` the mixed play order (3 shuffled rounds) `seq` of [card, form]; `table()` draws the examples or the tense table, `view` remembers which), `playTres` (+ `LINES`; states pick/steal/wait/over), `playBomba` (round/give/botAct/explode; `G.tok` stops old bot timers acting after a pass or explosion), `playRellena` (+ `pickGram`), `playEmpareja`.
 - **Moving progress:** `exportCode()` / `importCode()`; format `VAMOS1.<base64url of deflate-raw JSON>` (`VAMOS0.` without compression).
 - **Sound:** `snd(kind)` tiny WebAudio synth: ok, bad, tick, pop, win, boom. Off in test mode.
 - **Test hook:** `window.APP` (S, home, setup, launch, progress, settings, makePrompt, exportCode, importCode).

@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 @keyframes flip{from{transform:perspective(700px) rotateY(80deg);opacity:.3}to{transform:none;opacity:1}}
 .fhead .inf{font-size:clamp(26px,5dvh,38px);font-weight:800;color:var(--sea)}
 .fhead .en{color:var(--muted);font-size:14px}.irr{color:var(--red);font-weight:700}
-.dots{display:flex;justify-content:center;gap:6px;margin:8px 0}.dots span{width:11px;height:11px;border-radius:50%;background:#e2d6bf}
+.dots{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0}.dots .dn{font-style:normal;font-size:13px;color:var(--muted);font-weight:700;margin-left:4px}.dots span{width:11px;height:11px;border-radius:50%;background:#e2d6bf}
 .dots .d-ok{background:var(--green)}.dots .d-bad{background:var(--red)}.dots .d-now{background:var(--gold)}
 .ask{font-size:18px}.ask .pp{padding:2px 9px;border-radius:999px;background:#e7f1f7;color:var(--sea);font-weight:700}
 .ctab{margin:8px auto 0;border-collapse:collapse;font-size:14px}.ctab td{padding:2px 10px;text-align:left}.ctab td:first-child{color:var(--muted);text-align:right}
@@ -173,7 +173,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-11-30 · v0.3.2';
+const BUILD = '2026-11-30 · v0.3.3';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -245,7 +245,7 @@ function snd(kind) {
 
 /* ===== shared pieces ===== */
 const GAMES = {
-  tarjetas: { n: 'Tarjetas', e: '🃏', d: 'Conjuga verbo a verbo' },
+  tarjetas: { n: 'Tarjetas', e: '🃏', d: 'Conjuga verbos mezclados' },
   tres: { n: 'Tres en raya', e: '⭕', d: '1 contra 1 · roba casillas' },
   bomba: { n: 'La bomba', e: '💣', d: 'Conjuga antes del ¡BOOM!' },
   rellena: { n: 'Rellena', e: '✏️', d: 'Fichas con huecos' },
@@ -429,7 +429,7 @@ const F = {
 };
 const FIELDS = { tarjetas: ['tenses', 'verbs', 'n'], tres: ['tenses', 'verbs', 'diff'], bomba: ['tenses', 'verbs', 'diff', 'bots'], rellena: ['gtopic', 'mode'], empareja: ['vtopic', 'emode'] };
 const INTRO = {
-  tarjetas: 'Ves un verbo y lo conjugas en 3 formas. Lo que fallas vuelve antes.',
+  tarjetas: 'Cada verbo sale en 3 formas (1 de 3, 2 de 3…), mezcladas con los otros verbos. Lo que fallas vuelve antes.',
   tres: 'Elige casilla y conjuga para ganarla. Si fallas, el bot puede robártela (y al revés).',
   bomba: 'Conjuga bien para pasar la bomba. Nadie sabe cuándo explota… ¡3 vidas!',
   rellena: '10 frases con hueco. Después de cada una, verás por qué.',
@@ -501,9 +501,19 @@ function buildDeck(o) {
   }
   return deck;
 }
+// play order: round 1 = one form of each verb (shuffled), then round 2, round 3; never the same verb twice in a row
+function mixDeck(deck) {
+  const seq = [];
+  for (let r = 0; r < 3; r++) {
+    const round = shuffle(deck.map((c, ci) => ci).filter(ci => deck[ci].qs[r]));
+    if (seq.length && round.length > 1 && round[0] === seq[seq.length - 1][0]) round.push(round.shift());
+    round.forEach(ci => seq.push([ci, r]));
+  }
+  return seq;
+}
 function playTarjetas(o) {
-  const deck = buildDeck(o);
-  let ci = 0, qi = 0, state = 'ask', right = 0, wrong = 0;
+  const deck = buildDeck(o), seq = mixDeck(deck);
+  let si = 0, ci = seq[0][0], qi = seq[0][1], state = 'ask', right = 0, wrong = 0;
   const missed = [];
   screen('🃏 Tarjetas', `<div class="prog" id="prog"></div><div class="fcard flip" id="fc"></div><div style="flex:1"></div>
     <div class="panel"><div id="msg" class="msg"></div>${ansBox()}
@@ -514,9 +524,9 @@ function playTarjetas(o) {
   function card() {
     const c = deck[ci], q = cur();
     $('#fc').innerHTML = `<div class="fhead"><div class="inf">${esc(c.v.inf)}</div><div class="en">${esc(c.v.en)}${C.isIrregular(c.v) ? ' · <span class="irr">irregular</span>' : ''}</div></div>
-      <div class="dots">${c.qs.map((x, j) => `<span class="${j < qi ? (x.res ? 'd-ok' : 'd-bad') : j === qi ? 'd-now' : ''}"></span>`).join('')}</div>
+      <div class="dots">${c.qs.map((x, j) => `<span class="${j === qi ? 'd-now' : 'res' in x ? (x.res ? 'd-ok' : 'd-bad') : ''}"></span>`).join('')}<em class="dn">${qi + 1} de ${c.qs.length}</em></div>
       <div class="ask">${pron(q.p)} · <b>${C.T_NAME[q.t]}</b></div><div id="tbl"></div>`;
-    $('#prog').innerHTML = progBar(ci, deck.length);
+    $('#prog').innerHTML = progBar(si, seq.length);
     helpQ(q);
   }
   // after an answer: 3 example sentences with the asked form (CORE.examples), or the whole tense; the button swaps them
@@ -553,12 +563,9 @@ function playTarjetas(o) {
   });
   $('#nx').onclick = next;
   function next() {
-    qi++;
-    if (qi >= deck[ci].qs.length) {
-      qi = 0; ci++;
-      if (ci >= deck.length) return finish();
-      const fc = $('#fc'); fc.classList.remove('flip'); void fc.offsetWidth; fc.classList.add('flip');
-    }
+    if (++si >= seq.length) return finish();
+    [ci, qi] = seq[si];
+    const fc = $('#fc'); fc.classList.remove('flip'); void fc.offsetWidth; fc.classList.add('flip');
     state = 'ask'; inp.value = ''; $('#msg').innerHTML = ''; $('#nx').hidden = true; $('#self').hidden = true; $('#rep').hidden = true; $('#reveal').hidden = false;
     card(); inp.focus();
   }
