@@ -1,0 +1,39 @@
+# Design doc
+
+## Idea
+Keep up B1 Spanish over the holidays with the feel of a Lacunza class day: one topic per day, a mix of quick exercises, and games where a mistake costs you something. Playable alone, against bots.
+
+Level and focus: B1, Spain Spanish. Grammar: present subjunctive (querer/esperar que with two subjects, ojalá, emotions and advice, no creo que), por vs para, pluscuamperfecto, indefinido vs imperfecto, perfecto vs indefinido (Spain), futuro and condicional. Vocab topics: medical, organising a party, the city (advantages and disadvantages), flat-hunting, travel, work, emotions and character, restaurant.
+
+## Answer checking (all games)
+- Typed answers ignore capitals, extra spaces, punctuation and a leading subject pronoun ("yo hablé" = "hablé").
+- A missing accent or ñ counts as right but shows "✓ Casi" with the correct spelling. Ajustes → "Acentos estrictos" makes it wrong instead.
+- Every verb answer is recorded per form (verb + tense + person): right/wrong counts and a spaced-repetition box (0 to 5, next due now, 10 min, 1, 3, 7, 21 days). Forms missed often are "Mis débiles".
+
+## Bots
+| Level | Right | Thinks for | Tres en raya tactics |
+|---|---|---|---|
+| Fácil | ~50% | 2.6–5.2 s | picks well 25% of the time |
+| Normal | ~75% | 1.8–3.6 s | 65% |
+| Difícil | ~90% | 1.1–2.3 s | 95% (win, block, centre, corner) |
+A bot's wrong answer is a believable mistake: the regular form of an irregular verb ("poní"), the wrong person, a nearby tense, or a missing accent. Names are Basque (Iker, Maite, Xabi, Ane, Unai, Nerea).
+
+## Games
+**Tarjetas (flashcards).** A session of 6–16 verb cards, 3 forms per card. Type the form, or "No lo sé · ver" to see it and mark yourself. After each answer the whole tense table shows with the asked person highlighted. Forms due for review (missed before) come first. Options: tenses, verbs (all, regular, irregular, my weak ones), number of cards.
+
+**Tres en raya (noughts and crosses with steals).** Each square holds a prompt (verb · person · tense). You are ✕. Choose a square and conjugate: right wins it. Wrong: the correct form shows and the bot tries to steal that square; if it also misses, the square gets a new prompt. Then the bot takes its normal turn. If the bot misses on its turn, you get to steal it, then take your own turn. Who starts alternates between games. Results per level are kept.
+
+**La bomba (pass the bomb).** You and 1–3 bots, 3 lives each. Whoever holds the bomb conjugates; right passes it on, wrong gives a new prompt (you keep the bomb). The fuse is random (15–40 s) and hidden; the ticking never speeds up. Explosion = lose a life, and that player starts the next round. You win if you are the last one standing; the game ends when you lose your last life.
+
+**Rellena (worksheets).** 10 sentences from one grammar topic (or "Mezcla"). Type the answer or choose from 4 (tap, then tap again to confirm; phone default is Elegir). After each: the filled sentence and a one-line why. Sentences you got wrong before come back first. Best score per topic is kept.
+
+**Empareja (matching).** Up to 18 words from one vocab topic, in rounds of 6. Tap a Spanish word, then its English (or picture). A wrong pair costs +3 s. Best time per topic and mode is kept.
+
+## The plan
+`content/plan.js`: 20 days, each with a title, tenses, a grammar topic, a vocab topic and a game (Tres en raya or La bomba, alternating). The home screen shows today's 4 activities; each one opens with the day's settings (your saved difficulty is kept). When all 4 are done, a button starts the next day. After day 20 it loops (ronda 2). Ajustes can move the day back or forward.
+
+## Saving and devices
+Progress is saved in the browser (`localStorage`, key `vamos.v1`). Ajustes → "Pasar progreso": "Copiar mi código" makes a compressed code (about 2–5 KB); "Pegar un código" on the other device replaces its progress. No accounts and no server. Later, if wanted: name + PIN sync through Firebase, as in Fabled Foes.
+
+## Coming next
+Stage 3: Habla (speaking with the microphone, es-ES speech recognition, prompts read aloud) and ¿Qué es? (name the picture, with image prompts for Aidan to generate). Stage 4: phone polish, sounds, publishing checks. Stage 5: extra games (see `plan.md`).

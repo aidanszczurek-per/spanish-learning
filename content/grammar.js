@@ -1,0 +1,128 @@
+/* Gap-fill items (Rellena). One gap per sentence, written ___ .
+   id: unique · s: sentence · h: hint shown after the gap · a: answer · alts: other accepted answers
+   o: wrong options for "Elegir" mode · w: one-line why (shown after answering).
+   Adding items: notes/content-guide.md. Check with: node Tools/check_content.mjs */
+var GRAMMAR_TOPICS = [
+  { id: 'subj-deseos', name: 'Subjuntivo: deseos', sub: 'quiero que, espero que, ojalá' },
+  { id: 'subj-emo', name: 'Subjuntivo: emociones y consejos', sub: 'me alegra que, te recomiendo que, no creo que' },
+  { id: 'por-para', name: 'Por o para', sub: 'causa, finalidad, destino, precio…' },
+  { id: 'plusc', name: 'Pluscuamperfecto', sub: 'había hecho, había puesto' },
+  { id: 'ind-imp', name: 'Indefinido o imperfecto', sub: 'fui / iba, hice / hacía' },
+  { id: 'perf-ind', name: 'Perfecto o indefinido', sub: 'hoy he comido / ayer comí' },
+  { id: 'fut-cond', name: 'Futuro y condicional', sub: 'iré, haría, yo que tú…' }
+];
+
+var GRAMMAR = [
+  // ---------- Subjuntivo: deseos ----------
+  { id: 'sd1', t: 'subj-deseos', s: 'Quiero que tú ___ a mi fiesta.', h: 'venir', a: 'vengas', o: ['vienes', 'venir', 'vendrás'], w: 'querer que + a different person → subjunctive.' },
+  { id: 'sd2', t: 'subj-deseos', s: 'Quiero ___ a la playa mañana.', h: 'ir', a: 'ir', o: ['vaya', 'voy', 'iré'], w: 'Same person wants and goes (yo/yo) → infinitive, no "que".' },
+  { id: 'sd3', t: 'subj-deseos', s: 'Espero que mañana ___ buen tiempo.', h: 'hacer', a: 'haga', o: ['hace', 'hará', 'hizo'], w: 'esperar que + another subject → subjunctive.' },
+  { id: 'sd4', t: 'subj-deseos', s: 'Ojalá ___ suerte en el examen.', h: 'tener, nosotros', a: 'tengamos', o: ['tenemos', 'tendremos', 'tengáis'], w: 'Ojalá ALWAYS takes the subjunctive.' },
+  { id: 'sd5', t: 'subj-deseos', s: 'Mis padres esperan que yo ___ trabajo pronto.', h: 'encontrar', a: 'encuentre', o: ['encuentro', 'encontrar', 'encontraré'], w: 'esperan (ellos) que yo… → two subjects → subjunctive (o>ue stays).' },
+  { id: 'sd6', t: 'subj-deseos', s: '¡Ojalá no ___ este fin de semana!', h: 'llover', a: 'llueva', o: ['llueve', 'lloverá', 'llovía'], w: 'Ojalá → subjunctive: llover → llueva.' },
+  { id: 'sd7', t: 'subj-deseos', s: 'Te pido que ___ más despacio, por favor.', h: 'hablar, tú', a: 'hables', o: ['hablas', 'hablar', 'hablarás'], w: 'pedir que + another person → subjunctive (-ar → -e).' },
+  { id: 'sd8', t: 'subj-deseos', s: 'Espero ___ el examen de B1.', h: 'aprobar, yo', a: 'aprobar', o: ['apruebe', 'apruebo', 'aprobaré'], w: 'Same subject (yo espero / yo apruebo) → infinitive.' },
+  { id: 'sd9', t: 'subj-deseos', s: 'Mi jefe quiere que nosotros ___ el sábado.', h: 'trabajar', a: 'trabajemos', o: ['trabajamos', 'trabajar', 'trabajaremos'], w: 'quiere que + nosotros → subjunctive: trabajemos.' },
+  { id: 'sd10', t: 'subj-deseos', s: 'Ojalá ___ venir a la cena.', h: 'poder, tú', a: 'puedas', o: ['puedes', 'podrás', 'pudiste'], w: 'Ojalá → subjunctive; poder → pueda, puedas…' },
+  { id: 'sd11', t: 'subj-deseos', s: 'Queremos que los invitados ___ cómodos.', h: 'estar', a: 'estén', o: ['están', 'estar', 'estarán'], w: 'querer que → subjunctive; estar → esté, estén (accent!).' },
+  { id: 'sd12', t: 'subj-deseos', s: 'Espero que os ___ la paella.', h: 'gustar', a: 'guste', o: ['gusta', 'gustará', 'gusten'], w: 'esperar que → subjunctive; "la paella" is singular → guste.' },
+  { id: 'sd13', t: 'subj-deseos', s: '¿Quieres que te ___ con la comida?', h: 'ayudar, yo', a: 'ayude', o: ['ayudo', 'ayudaré', 'ayudas'], w: 'tú quieres / yo ayudo → two subjects → subjunctive.' },
+  { id: 'sd14', t: 'subj-deseos', s: 'Ojalá mi hermano ___ la verdad.', h: 'saber', a: 'sepa', o: ['sabe', 'sabrá', 'sabía'], w: 'saber is irregular in the subjunctive: sepa.' },
+  { id: 'sd15', t: 'subj-deseos', s: 'Prefiero que ___ en tren.', h: 'ir, nosotros', a: 'vayamos', o: ['vamos', 'iremos', 'vayáis'], w: 'preferir que + another subject → subjunctive; ir → vaya.' },
+  { id: 'sd16', t: 'subj-deseos', s: 'Necesito que me ___ la dirección.', h: 'decir, tú', a: 'digas', o: ['dices', 'dirás', 'decir'], w: 'necesitar que → subjunctive; from "digo" → diga.' },
+
+  // ---------- Subjuntivo: emociones y consejos ----------
+  { id: 'se1', t: 'subj-emo', s: 'Me alegra que ___ aquí.', h: 'estar, tú', a: 'estés', o: ['estás', 'estar', 'estarás'], w: 'Emotion + que + another person → subjunctive.' },
+  { id: 'se2', t: 'subj-emo', s: 'Es importante que ___ ocho horas.', h: 'dormir, tú', a: 'duermas', o: ['duermes', 'dormir', 'dormas'], w: 'es importante que → subjunctive; dormir → duerma.' },
+  { id: 'se3', t: 'subj-emo', s: 'Te recomiendo que ___ los pintxos de la Parte Vieja.', h: 'probar', a: 'pruebes', o: ['pruebas', 'probar', 'probarás'], w: 'recomendar que → subjunctive (advice).' },
+  { id: 'se4', t: 'subj-emo', s: 'Me molesta que mis vecinos ___ tanto ruido.', h: 'hacer', a: 'hagan', o: ['hacen', 'harán', 'hacían'], w: 'me molesta que → subjunctive; hacer → haga.' },
+  { id: 'se5', t: 'subj-emo', s: 'Es necesario que ___ pronto.', h: 'llegar, nosotros', a: 'lleguemos', o: ['llegamos', 'llegemos', 'llegaremos'], w: 'es necesario que → subjunctive; g → gu before e.' },
+  { id: 'se6', t: 'subj-emo', s: 'Siento que no ___ venir.', h: 'poder, vosotros', a: 'podáis', o: ['podéis', 'puedáis', 'podréis'], w: 'sentir que (sorry) → subjunctive; no stem change for vosotros.' },
+  { id: 'se7', t: 'subj-emo', s: 'El médico me aconseja que ___ más agua.', h: 'beber', a: 'beba', o: ['bebo', 'beber', 'bebe'], w: 'aconsejar que → subjunctive (-er → -a).' },
+  { id: 'se8', t: 'subj-emo', s: 'Me encanta que mis amigos ___ a visitarme.', h: 'venir', a: 'vengan', o: ['vienen', 'vendrán', 'venían'], w: 'me encanta que → subjunctive; from "vengo" → venga.' },
+  { id: 'se9', t: 'subj-emo', s: 'Es mejor que ___ cita con el médico.', h: 'pedir, tú', a: 'pidas', o: ['pides', 'pedas', 'pedirás'], w: 'es mejor que → subjunctive; pedir → pida.' },
+  { id: 'se10', t: 'subj-emo', s: 'Creo que el museo ___ a las diez.', h: 'abrir', a: 'abre', o: ['abra', 'abrir', 'abriera'], w: 'Creo que (you believe it) → INDICATIVE.' },
+  { id: 'se11', t: 'subj-emo', s: 'No creo que el museo ___ los lunes.', h: 'abrir', a: 'abra', o: ['abre', 'abrirá', 'abrir'], w: 'No creo que (doubt) → subjunctive.' },
+  { id: 'se12', t: 'subj-emo', s: 'Es una pena que ___ tanto en Donostia.', h: 'llover', a: 'llueva', o: ['llueve', 'lloverá', 'llover'], w: 'es una pena que → subjunctive.' },
+  { id: 'se13', t: 'subj-emo', s: 'Te sugiero que ___ el menú del día.', h: 'elegir', a: 'elijas', o: ['eliges', 'eligas', 'elegir'], w: 'sugerir que → subjunctive; elegir → elija (g → j).' },
+  { id: 'se14', t: 'subj-emo', s: 'Me preocupa que mi abuela ___ sola.', h: 'estar', a: 'esté', o: ['está', 'estar', 'estará'], w: 'me preocupa que → subjunctive: esté.' },
+
+  // ---------- Por o para ----------
+  { id: 'pp1', t: 'por-para', s: 'Gracias ___ la invitación.', a: 'por', o: ['para'], w: 'Gracias por… (reason / exchange).' },
+  { id: 'pp2', t: 'por-para', s: 'Este regalo es ___ ti.', a: 'para', o: ['por'], w: 'Recipient → para.' },
+  { id: 'pp3', t: 'por-para', s: 'Estudio español ___ vivir en España.', a: 'para', o: ['por'], w: 'Purpose (in order to) + infinitive → para.' },
+  { id: 'pp4', t: 'por-para', s: 'Paseamos ___ la playa de la Concha.', a: 'por', o: ['para'], w: 'Movement through / along a place → por.' },
+  { id: 'pp5', t: 'por-para', s: 'Tengo que terminar el informe ___ el viernes.', a: 'para', o: ['por'], w: 'Deadline → para.' },
+  { id: 'pp6', t: 'por-para', s: 'Compré la bici ___ 200 euros.', a: 'por', o: ['para'], w: 'Price / exchange → por.' },
+  { id: 'pp7', t: 'por-para', s: 'Hablo con mi madre ___ teléfono.', a: 'por', o: ['para'], w: 'Means of communication → por.' },
+  { id: 'pp8', t: 'por-para', s: 'Mañana salimos ___ Bilbao a las ocho.', a: 'para', o: ['por'], w: 'Destination → para.' },
+  { id: 'pp9', t: 'por-para', s: 'No fui a clase ___ la lluvia.', a: 'por', o: ['para'], w: 'Cause (because of) → por.' },
+  { id: 'pp10', t: 'por-para', s: '___ mí, el subjuntivo es lo más difícil.', a: 'Para', o: ['Por'], w: 'Opinion (in my view) → para mí.' },
+  { id: 'pp11', t: 'por-para', s: 'Voy al gimnasio tres veces ___ semana.', a: 'por', o: ['para'], w: 'Frequency / rate → por.' },
+  { id: 'pp12', t: 'por-para', s: 'Te llamo ___ la tarde.', a: 'por', o: ['para'], w: 'Part of the day → por la mañana / tarde / noche.' },
+  { id: 'pp13', t: 'por-para', s: '___ ser extranjero, hablas muy bien.', a: 'Para', o: ['Por'], w: 'Comparison (considering that) → para.' },
+  { id: 'pp14', t: 'por-para', s: 'El Guggenheim fue diseñado ___ Frank Gehry.', a: 'por', o: ['para'], w: 'Who did it (passive) → por.' },
+  { id: 'pp15', t: 'por-para', s: 'Necesito una mesa ___ seis personas.', a: 'para', o: ['por'], w: 'Who something is for → para.' },
+  { id: 'pp16', t: 'por-para', s: 'Pasaré ___ tu casa después del trabajo.', a: 'por', o: ['para'], w: 'pasar por = to drop by / pass through.' },
+
+  // ---------- Pluscuamperfecto ----------
+  { id: 'pl1', t: 'plusc', s: 'Cuando llegué a la estación, el tren ya ___.', h: 'salir', a: 'había salido', o: ['salió', 'ha salido', 'salía'], w: 'Action BEFORE another past action → había + participle.' },
+  { id: 'pl2', t: 'plusc', s: 'Nunca ___ el mar tan bravo antes de aquel día.', h: 'ver, yo', a: 'había visto', o: ['vi', 'he visto', 'veía'], w: 'Before that day in the past → pluscuamperfecto; ver → visto.' },
+  { id: 'pl3', t: 'plusc', s: 'Cuando llegamos a la fiesta, los invitados ya se ___.', h: 'ir', a: 'habían ido', o: ['fueron', 'han ido', 'iban'], w: '"ya" + earlier past action → habían ido.' },
+  { id: 'pl4', t: 'plusc', s: 'Ella me dijo que ya ___ los deberes.', h: 'hacer', a: 'había hecho', o: ['hizo', 'ha hecho', 'hacía'], w: 'Reported earlier action → había hecho (hecho is irregular).' },
+  { id: 'pl5', t: 'plusc', s: '¿___ en el País Vasco antes de este viaje?', h: 'estar, tú', a: 'Habías estado', o: ['Estuviste', 'Has estado', 'Estabas'], w: 'Experience before a past moment → habías estado.' },
+  { id: 'pl6', t: 'plusc', s: 'Cuando el médico llegó, el paciente ya se ___.', h: 'despertar', a: 'había despertado', o: ['despertó', 'ha despertado', 'despertaba'], w: 'Earlier past action → había + participle.' },
+  { id: 'pl7', t: 'plusc', s: 'Me di cuenta de que ___ las llaves en casa.', h: 'olvidar, yo', a: 'había olvidado', o: ['olvidé', 'he olvidado', 'olvidaba'], w: 'Forgot them before I realised → había olvidado.' },
+  { id: 'pl8', t: 'plusc', s: 'No pudimos entrar porque ya ___ la puerta.', h: 'cerrar, ellos', a: 'habían cerrado', o: ['cerraron', 'han cerrado', 'cerraban'], w: 'Closed before we tried → habían cerrado.' },
+  { id: 'pl9', t: 'plusc', s: 'Mis amigos ya ___ la mesa cuando llegué.', h: 'poner', a: 'habían puesto', o: ['pusieron', 'han puesto', 'habían ponido'], w: 'poner → puesto (irregular participle).' },
+  { id: 'pl10', t: 'plusc', s: 'Le pregunté si ___ el libro.', h: 'leer, él', a: 'había leído', o: ['leyó', 'ha leído', 'leía'], w: 'Earlier action in reported question → había leído.' },
+  { id: 'pl11', t: 'plusc', s: 'Antes de mudarme a España, nunca ___ percebes.', h: 'comer, yo', a: 'había comido', o: ['comí', 'he comido', 'comía'], w: 'Never before a past moment → había comido.' },
+  { id: 'pl12', t: 'plusc', s: 'Cuando me desperté, mi compañero de piso ya ___ del trabajo.', h: 'volver', a: 'había vuelto', o: ['había volvido', 'volvió', 'ha vuelto'], w: 'volver → vuelto (irregular participle).' },
+  { id: 'pl13', t: 'plusc', s: 'Nos contaron que ___ el jarrón.', h: 'romper, ellos', a: 'habían roto', o: ['habían rompido', 'rompieron', 'han roto'], w: 'romper → roto (irregular participle).' },
+  { id: 'pl14', t: 'plusc', s: 'Ya ___ que no quería ir, pero insistieron.', h: 'decir, yo', a: 'había dicho', o: ['dije', 'he dicho', 'había decido'], w: 'decir → dicho (irregular participle).' },
+
+  // ---------- Indefinido o imperfecto ----------
+  { id: 'ii1', t: 'ind-imp', s: 'Ayer ___ al cine con mis amigos.', h: 'ir, yo', a: 'fui', o: ['iba', 'he ido', 'voy'], w: 'Finished action at a set time (ayer) → indefinido.' },
+  { id: 'ii2', t: 'ind-imp', s: 'Cuando era pequeño, ___ al fútbol todos los días.', h: 'jugar, yo', a: 'jugaba', o: ['jugué', 'juego', 'he jugado'], w: 'Habit in the past (todos los días) → imperfecto.' },
+  { id: 'ii3', t: 'ind-imp', s: '___ mucho sol cuando salimos de casa.', h: 'hacer', a: 'Hacía', o: ['Hizo', 'Hace', 'Ha hecho'], w: 'Background description (weather) → imperfecto.' },
+  { id: 'ii4', t: 'ind-imp', s: 'Mientras yo ___, sonó el teléfono.', h: 'cocinar', a: 'cocinaba', o: ['cociné', 'cocino', 'he cocinado'], w: 'Action in progress, interrupted → imperfecto.' },
+  { id: 'ii5', t: 'ind-imp', s: 'El año pasado ___ a Portugal.', h: 'viajar, nosotros', a: 'viajamos', o: ['viajábamos', 'viajaremos', 'hemos viajado'], w: 'One complete trip, set time → indefinido.' },
+  { id: 'ii6', t: 'ind-imp', s: 'De niña, mi abuela ___ en un pueblo.', h: 'vivir', a: 'vivía', o: ['vivió', 'vive', 'ha vivido'], w: 'Background situation in childhood → imperfecto.' },
+  { id: 'ii7', t: 'ind-imp', s: 'De repente, ___ a llover.', h: 'empezar', a: 'empezó', o: ['empezaba', 'empieza', 'ha empezado'], w: 'Sudden event (de repente) → indefinido.' },
+  { id: 'ii8', t: 'ind-imp', s: 'La casa de mis abuelos ___ muy grande.', h: 'ser', a: 'era', o: ['fue', 'es', 'ha sido'], w: 'Description in the past → imperfecto.' },
+  { id: 'ii9', t: 'ind-imp', s: 'Anoche no ___ bien.', h: 'dormir, yo', a: 'dormí', o: ['dormía', 'durmí', 'duermo'], w: 'Last night (finished) → indefinido; yo dormí (no change for yo).' },
+  { id: 'ii10', t: 'ind-imp', s: 'Siempre ___ a la playa en verano.', h: 'ir, nosotros', a: 'íbamos', o: ['fuimos', 'vamos', 'iremos'], w: 'Repeated habit (siempre) → imperfecto.' },
+  { id: 'ii11', t: 'ind-imp', s: 'Cuando ___ a casa, mis padres estaban cenando.', h: 'llegar, yo', a: 'llegué', o: ['llegaba', 'llegé', 'llego'], w: 'The event that interrupts → indefinido; g → gu before é.' },
+  { id: 'ii12', t: 'ind-imp', s: '¿Qué ___ el fin de semana pasado?', h: 'hacer, tú', a: 'hiciste', o: ['hacías', 'haces', 'hicistes'], w: 'Finished weekend → indefinido (no -s at the end: hiciste).' },
+  { id: 'ii13', t: 'ind-imp', s: '___ veinte años cuando me mudé a Londres.', h: 'tener, yo', a: 'Tenía', o: ['Tuve', 'Tengo', 'He tenido'], w: 'Age in the past → imperfecto.' },
+  { id: 'ii14', t: 'ind-imp', s: 'En 2019 ___ a mi mejor amiga.', h: 'conocer, yo', a: 'conocí', o: ['conocía', 'conozco', 'conocé'], w: 'Meeting someone (one moment) → indefinido.' },
+  { id: 'ii15', t: 'ind-imp', s: 'Eran las diez cuando ___ la fiesta.', h: 'terminar', a: 'terminó', o: ['terminaba', 'termina', 'ha terminado'], w: 'Time = background (eran); the event → indefinido.' },
+  { id: 'ii16', t: 'ind-imp', s: 'Antes la gente no ___ móviles.', h: 'tener', a: 'tenía', o: ['tuvo', 'tiene', 'tendrá'], w: '"Antes" (how things used to be) → imperfecto.' },
+
+  // ---------- Perfecto o indefinido (Spain) ----------
+  { id: 'pi1', t: 'perf-ind', s: 'Hoy ___ churros.', h: 'desayunar, yo', a: 'he desayunado', o: ['desayuné', 'desayunaba', 'había desayunado'], w: 'In Spain, "hoy" (time not finished) → pretérito perfecto.' },
+  { id: 'pi2', t: 'perf-ind', s: 'Ayer ___ churros.', h: 'desayunar, yo', a: 'desayuné', o: ['he desayunado', 'desayunaba', 'desayuno'], w: '"Ayer" (finished time) → indefinido.' },
+  { id: 'pi3', t: 'perf-ind', s: 'Esta semana ___ mucho.', h: 'trabajar, nosotros', a: 'hemos trabajado', o: ['trabajábamos', 'habíamos trabajado', 'trabajaron'], w: '"Esta semana" (still now) → perfecto.' },
+  { id: 'pi4', t: 'perf-ind', s: '¿Alguna vez ___ en Bilbao?', h: 'estar, tú', a: 'has estado', o: ['estabas', 'habías estado', 'estarás'], w: 'Life experience (alguna vez) → perfecto.' },
+  { id: 'pi5', t: 'perf-ind', s: 'El verano pasado ___ Sevilla.', h: 'visitar, ellos', a: 'visitaron', o: ['han visitado', 'visitaban', 'visitan'], w: '"El verano pasado" (finished) → indefinido.' },
+  { id: 'pi6', t: 'perf-ind', s: 'Este año ___ muchísimo español.', h: 'aprender, yo', a: 'he aprendido', o: ['aprendí', 'aprendía', 'aprendo'], w: '"Este año" (not over) → perfecto.' },
+  { id: 'pi7', t: 'perf-ind', s: 'Todavía no ___ los deberes.', h: 'terminar, yo', a: 'he terminado', o: ['terminé', 'terminaba', 'había terminado'], w: '"Todavía no / ya" → perfecto in Spain.' },
+  { id: 'pi8', t: 'perf-ind', s: 'En 2020 ___ a estudiar medicina.', h: 'empezar, ella', a: 'empezó', o: ['ha empezado', 'empezaba', 'empieza'], w: 'A past year → indefinido.' },
+  { id: 'pi9', t: 'perf-ind', s: 'Esta mañana ___ a tu hermano en el mercado.', h: 'ver, nosotros', a: 'hemos visto', o: ['veíamos', 'habíamos visto', 'veremos'], w: '"Esta mañana" (today) → perfecto; ver → visto.' },
+  { id: 'pi10', t: 'perf-ind', s: 'Ya ___ la compra para la fiesta.', h: 'hacer, yo', a: 'he hecho', o: ['hacía', 'he hacido', 'haré'], w: '"Ya" → perfecto; hacer → hecho.' },
+  { id: 'pi11', t: 'perf-ind', s: 'Hace dos años ___ a España.', h: 'mudarse, yo', a: 'me mudé', o: ['me he mudado', 'me mudaba', 'me mudo'], w: '"Hace dos años" (finished) → indefinido.' },
+  { id: 'pi12', t: 'perf-ind', s: '¿Qué ___ hoy en clase?', h: 'pasar', a: 'ha pasado', o: ['pasaba', 'había pasado', 'pasará'], w: '"Hoy" → perfecto (Spain).' },
+
+  // ---------- Futuro y condicional ----------
+  { id: 'fc1', t: 'fut-cond', s: 'Si tengo tiempo mañana, te ___.', h: 'llamar, yo', a: 'llamaré', alts: ['llamo'], o: ['llamaría', 'llamé', 'llamaba'], w: 'Si + present → future (or present).' },
+  { id: 'fc2', t: 'fut-cond', s: 'Yo que tú, ___ con el casero.', h: 'hablar', a: 'hablaría', o: ['hablaré', 'hablo', 'hablé'], w: '"Yo que tú" / "yo en tu lugar" (advice) → condicional.' },
+  { id: 'fc3', t: 'fut-cond', s: 'Si tuviera dinero, me ___ vivir en el centro.', h: 'gustar', a: 'gustaría', o: ['gustará', 'gusta', 'gustó'], w: 'Imaginary situation → condicional.' },
+  { id: 'fc4', t: 'fut-cond', s: 'El año que viene ___ en Donostia.', h: 'vivir, yo', a: 'viviré', alts: ['vivo'], o: ['viviría', 'viví', 'vivía'], w: 'Plans for the future → futuro (or present).' },
+  { id: 'fc5', t: 'fut-cond', s: 'Mañana ___ sol, según el pronóstico.', h: 'hacer', a: 'hará', alts: ['hace'], o: ['haría', 'hizo', 'hacía'], w: 'Prediction → futuro; hacer → har-.' },
+  { id: 'fc6', t: 'fut-cond', s: 'Ayer me dijo que ___ a la fiesta, pero no vino.', h: 'venir, él', a: 'vendría', o: ['vendrá', 'viene', 'vino'], w: 'Future seen from the past → condicional; venir → vendr-.' },
+  { id: 'fc7', t: 'fut-cond', s: '¿Qué ___ en mi situación?', h: 'hacer, tú', a: 'harías', o: ['harás', 'haces', 'hiciste'], w: 'Hypothetical (in my situation) → condicional.' },
+  { id: 'fc8', t: 'fut-cond', s: 'En el futuro, todos ___ más desde casa.', h: 'trabajar, nosotros', a: 'trabajaremos', o: ['trabajaríamos', 'trabajábamos', 'trabajamos'], w: '"En el futuro" → futuro.' },
+  { id: 'fc9', t: 'fut-cond', s: 'Si me toca la lotería, ___ una casa en la playa.', h: 'comprar, yo', a: 'compraré', o: ['compraría', 'compré', 'compraba'], w: 'Si + present → futuro.' },
+  { id: 'fc10', t: 'fut-cond', s: 'Te lo ___ mañana sin falta.', h: 'decir, yo', a: 'diré', o: ['diría', 'deciré', 'dije'], w: 'decir → dir- in the future (not deciré!).' },
+  { id: 'fc11', t: 'fut-cond', s: 'Yo en tu lugar no ___ esta noche.', h: 'salir', a: 'saldría', o: ['saldré', 'saliría', 'salgo'], w: 'Advice → condicional; salir → saldr-.' }
+];

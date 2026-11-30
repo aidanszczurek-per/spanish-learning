@@ -1,0 +1,32 @@
+# Code map
+
+Search this file for a feature before working on it.
+
+## Files and load order
+`index.html` loads, in order: `js/core.js` → `content/verbs.js` → `content/grammar.js` → `content/vocab.js` → `content/plan.js` → the app script inside `index.html`. Content files use `var` globals (`VERBS`, `GRAMMAR_TOPICS`, `GRAMMAR`, `VOCAB_TOPICS`, `VOCAB`, `PLAN`). There is no build step.
+
+## Conjugation engine (`js/core.js`)
+- `CORE.conj(verb, tense, person)` returns one form. Tenses: `pres pret impf fut cond perf plus subj`; persons 0–5 = yo, tú, él/ella, nosotros, vosotros, ellos/ellas. `CORE.table(verb, tense)` returns all 6.
+- Rules: regular endings (`END`); `sc` stem change in persons 0,1,2,5 (last matching vowel); -ir stem-changers raise e>i / o>u in preterite 3rd persons and subjunctive nosotros/vosotros (`irRaise`); `yo` irregular yo form, which also gives the subjunctive stem (tengo → tenga); `pretStem` strong preterite (hizo and -j stems → -eron handled); `futStem`; `pp` participle; `over` replaces a whole tense. Spelling changes in `ortho` (busqué, llegue, empiece, elijo, sigo); vowel stems take y in the preterite (leyó, construyó); participles of vowel stems get í (leído).
+- Reflexive verbs end in `se` (ducharse): pronoun added in front of every form ("me he duchado").
+- `CORE.isIrregular(v)`: has any irregular field. Used for the "Irregulares" filter and the bot's regularised mistakes.
+- `CORE.check(input, answer, alts)` → `ok | accent | bad`. Strips punctuation, case, extra spaces, and a leading subject pronoun. `accent` = same letters without accents/ñ.
+- `CORE.BOTS` (acc, smart, think ms), `CORE.botTry(level, v, t, p, rnd)` → `{ok, said, right}`, `CORE.wrongAnswer`.
+
+## App script (`index.html`)
+- **Basics:** `BUILD` stamp; `TEST` (`?test`, `&seed=`, `&fuse=`), seeded `rnd`, `ri`, `pick`, `shuffle`, `esc` (escape all content into HTML), `$`, `$$`.
+- **Timers:** always `later(fn, ms[, raw])` and `every(fn, ms)`; `screen()` clears them all (`clearTM`). In test mode `later` waits at most 30 ms unless `raw` (the bomb fuse).
+- **Saved state `S`:** `set` (sound, strict), `setup[game]` (last options), `plan` ({day, done[4]}), `forms["inf|t|p"]` ({ok, bad, box, due}), `tense[t]`, `gram[id]`, `voc["topic|es"]`, `best` (`rel:topic` score, `emp:topic:mode` seconds), `bots["tres-normal"]` ({w,l,d}), `log[date]` (answers per day → streak). `save()` after changes.
+- **Recording:** `recForm(q, good)` (verb forms + spaced repetition `BOX`), `weakForms()`, `logAns()`, `streak()`.
+- **Shared UI:** `screen(title, body, {back, cls})` draws header + main; `ansBox()` + `wireAns(onSubmit)` the answer input with accent keys (keep the input mounted: update other parts of the screen instead); `grade(val, a, alts)` → {r, good} (applies the strict-accent setting); `fb(g, a)` the feedback chip; `qLabel(q)` verb · person · tense; `progBar(i, n)`; `endModal(gameKey, options, {e, title, lines})` the end window, which also marks the plan activity done and offers the next one.
+- **Prompts:** `pool(o)` verbs for a filter, `makePrompt(o)` → `{v, t, p, a}` (avoids the last 14 repeats; `verbs:'weak'` draws 70% from `weakForms`).
+- **Screens:** `home()`, `setup(game)` (fields from `FIELDS[game]` and `F`; text from `INTRO`), `launch(game, o)`, `progress()`, `settings()`.
+- **Plan:** `dayPlan(n)`, `dayActs(n)` (the 4 activities with their options), `startAct(i)` (passes `plan: i` in the options so `endModal` marks it done).
+- **Games:** `playTarjetas` (+ `buildDeck`), `playTres` (+ `LINES`; states pick/steal/wait/over), `playBomba` (round/give/botAct/explode; `G.tok` stops old bot timers acting after a pass or explosion), `playRellena` (+ `pickGram`), `playEmpareja`.
+- **Moving progress:** `exportCode()` / `importCode()`; format `VAMOS1.<base64url of deflate-raw JSON>` (`VAMOS0.` without compression).
+- **Sound:** `snd(kind)` tiny WebAudio synth: ok, bad, tick, pop, win, boom. Off in test mode.
+- **Test hook:** `window.APP` (S, home, setup, launch, progress, settings, makePrompt, exportCode, importCode).
+
+## Testing
+- `node Tools/check_content.mjs`: every verb/tense/person builds; 186 hand-checked forms (`FIX`); gap-fill items (one ___, options distinct, why present, 10+ per topic); vocab (no repeats per topic, emojis unique per topic); plan references; bot accuracy within 4% over 2,000 tries; the answer checker.
+- `python Tools/test_app.py <folder>`: serves the repo on port 8766, plays all five games on desktop 1366x768 and phone 390x844 in test mode, checks plan day advance and the progress code round trip, fails on any page error, saves key screenshots. Playwright lives in a scratch venv (Edge, `channel='msedge'`).

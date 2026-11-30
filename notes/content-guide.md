@@ -1,0 +1,27 @@
+# Content guide
+
+All content is in `content/`. After any change run `node Tools/check_content.mjs`.
+
+## A new verb (`content/verbs.js`)
+- Regular: `{ inf: 'bailar', en: 'to dance' }`. Reflexive: end the infinitive in `se` (`'levantarse'`).
+- Stem change: `sc: 'e>ie' | 'o>ue' | 'e>i' | 'u>ue'`. For -ir verbs the engine also does sintió / durmamos.
+- Irregular yo: `yo: 'pongo'` (also gives the subjunctive: ponga). Strong preterite: `pretStem: 'pus'`. Future/conditional stem: `futStem: 'pondr'`. Participle: `pp: 'puesto'`.
+- Fully irregular tense: `over: { pres: [6 forms], pret: [...], impf: [...], subj: [...] }`.
+- Spelling changes (-car, -gar, -zar, -ger, -gir, -guir, -uir, leer/creer/caer) happen by themselves.
+- Add a few hand-checked forms of any new irregular verb to `FIX` in `Tools/check_content.mjs`.
+
+## A new gap-fill (`content/grammar.js`)
+`{ id: 'sd17', t: 'subj-deseos', s: 'Ojalá ___ mañana.', h: 'nevar', a: 'nieve', o: ['nieva', 'nevará', 'nevó'], w: 'Ojalá → subjunctive.' }`
+- Exactly one `___`. `h` is the hint in brackets (verb, person if needed). `alts` lists other correct answers (never put a correct answer in `o`).
+- `o`: 1 to 3 wrong options that are real learner mistakes. `w`: one short line in English.
+- Ids are unique: topic letters + number. New topic: add it to `GRAMMAR_TOPICS` with 10+ items.
+
+## A new vocab word or topic (`content/vocab.js`)
+- `{ es: 'el atasco', en: 'traffic jam', e: '🚦' }` with the article. The emoji is the placeholder picture and must be unique within the topic. City words take `pc: '+'` or `'-'`.
+- New topic: add `{ id, name, e }` to `VOCAB_TOPICS` and a list (12+ words) to `VOCAB`.
+
+## A new plan day (`content/plan.js`)
+`{ title, t: [tenses], g: grammar topic id or 'mix', v: vocab topic id, game: 'tres' | 'bomba', irr: true (optional, irregular verbs only) }`.
+
+## Style
+Spain Spanish (vosotros, "hoy he comido", piso, móvil). B1 level. Basque/Donostia flavour is welcome (pintxos, la Concha, txakoli, sidrería).
