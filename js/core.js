@@ -412,7 +412,17 @@
     return out;
   }
 
-  const CORE = { PERS, TENSES, T_NAME, T_SHORT, T_EN, BOTS, conj, table, participle, isIrregular, check, norm, plain, wrongAnswer, botTry, split, chips, choices, english, examples };
+
+  // Habla: which key groups a spoken/typed answer contains. keys: 'a|b|c' (word starts; a trailing
+  // space = whole word) or ['label', /regex/]. Accents, case and punctuation ignored.
+  const said = s => ' ' + plain(norm(s)).replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  function speakCheck(text, keys) {
+    const t = said(text);
+    return keys.map(k => Array.isArray(k) ? k[1].test(t) : k.split('|').some(w => t.includes(' ' + plain(w.toLowerCase()))));
+  }
+  const keyLabel = k => Array.isArray(k) ? k[0] : k.split('|').slice(0, 3).map(w => w.trim()).join(' / ') + (k.split('|').length > 3 ? '…' : '');
+
+  const CORE = { PERS, TENSES, T_NAME, T_SHORT, T_EN, BOTS, conj, table, participle, isIrregular, check, norm, plain, wrongAnswer, botTry, split, chips, choices, english, examples, speakCheck, keyLabel };
   if (typeof module !== 'undefined' && module.exports) module.exports = CORE;
   else root.CORE = CORE;
 })(this);

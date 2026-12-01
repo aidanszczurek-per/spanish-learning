@@ -211,6 +211,14 @@ def main():
             if pg.locator('#nextDay').count() != 1: fails.append(f'{name}: no next-day button')
             pg.click('#nextDay')
             if pg.evaluate("APP.S.plan.day") != 2: fails.append(f'{name}: day did not advance')
+            # ¿Quién eres?: pick Maieta; she is never a bot, and the choice is saved
+            pg.evaluate("APP.home()"); pg.click('.wc[data-me="maieta"]')
+            if pg.evaluate("APP.S.me") != 'maieta': fails.append(f'{name}: character pick not saved')
+            for _ in range(5):
+                pg.evaluate("APP.launch('bomba', {tenses:['pres'], verbs:'all', diff:'hard', bots:3, view:'row'})")
+                names = pg.locator('.pl .nm').all_inner_texts()
+                if 'Maieta' in names: fails.append(f'{name}: picked character came up as a bot'); break
+            pg.evaluate("APP.S.me='aidan'; APP.home()")
             # progress + settings + move-progress code round trip
             pg.evaluate("APP.progress()")
             if name == 'desk': shot(pg, 'desk-progress.png')

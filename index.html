@@ -37,6 +37,11 @@ button{font:inherit;cursor:pointer;color:inherit}
 .plan .btn{width:100%;margin-top:10px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .tile{border:0;background:var(--paper);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center;text-align:left;box-shadow:0 2px 8px rgba(80,60,20,.1);min-height:64px}
+.who{background:var(--paper);border-radius:14px;padding:8px 10px;box-shadow:0 2px 8px rgba(80,60,20,.1)}.who h3{margin:0 0 6px;font-size:15px}
+.whos{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.wc{border:0;background:none;padding:4px 0;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--muted);min-width:0}
+.wc .face{width:min(52px,9.5vw);height:min(52px,9.5vw);vertical-align:0}
+.wc.on{background:var(--sea);color:#fff}
 .tile .te{font-size:28px}.tile b{display:block;font-size:15px}.tile small{color:var(--muted);font-size:12px;line-height:1.2;display:block}
 .tile.soon{opacity:.55}
 .foot{display:flex;gap:8px;margin-top:auto}.foot .btn{flex:1}
@@ -79,8 +84,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 /* bomba */
 .players{display:flex;justify-content:center;gap:8px;flex:none;flex-wrap:wrap}
 .pl{position:relative;background:var(--paper);border-radius:14px;padding:6px 10px;text-align:center;min-width:76px;box-shadow:0 2px 6px rgba(80,60,20,.12);transition:transform .2s}
-.face{width:1.25em;height:1.25em;border-radius:50%;vertical-align:-.3em;display:inline-block}.pl .av .face{width:36px;height:36px;vertical-align:0}
-.pl .av{font-size:26px}.pl .nm{font-weight:700;font-size:13px}.pl .lv{font-size:11px;letter-spacing:-1px}
+.face{width:1.25em;height:1.25em;border-radius:50%;vertical-align:-.3em;display:inline-block}.pl .av .face{width:min(72px,8dvh,15vw);height:min(72px,8dvh,15vw);vertical-align:0}
+.pl .av{font-size:26px}.pl .nm{font-weight:700;font-size:15px}.pl .lv{font-size:13px;letter-spacing:-1px}
 .pl.hold{outline:3px solid var(--red);transform:translateY(-3px)}
 .pl.out{opacity:.35;filter:grayscale(1)}
 .pl .hb{position:absolute;top:-10px;right:-8px;font-size:20px;animation:wob .35s ease-in-out infinite alternate}
@@ -94,13 +99,13 @@ button{font:inherit;cursor:pointer;color:inherit}
 @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .bq{text-align:center;font-size:18px;margin-top:8px}.bq .yt{font-weight:800;font-size:15px;color:var(--muted);margin-bottom:2px}
 /* La bomba, Círculo view: seats round an ellipse (--sx/--sy = sin/cos of the seat angle), bomb thrown between them */
-.ring{position:relative;flex:1;min-height:170px;width:100%;max-width:620px;margin:0 auto}
-.ring::before{content:'';position:absolute;inset:40px 46px;border:3px dashed rgba(120,90,40,.2);border-radius:50%}
+.ring{--fs:min(84px,8dvh,16vw);--hw:calc(var(--fs) / 2 + 17px);--hh:calc(var(--fs) / 2 + 26px);position:relative;flex:1;min-height:200px;width:100%;max-width:680px;margin:0 auto}
+.ring::before{content:'';position:absolute;inset:var(--hh) var(--hw);border:3px dashed rgba(120,90,40,.2);border-radius:50%}
 .seats{position:absolute;inset:0}
-.ring .pl{position:absolute;left:calc(50% + (50% - 46px) * var(--sx));top:calc(50% + (50% - 40px) * var(--sy));transform:translate(-50%,-50%);padding:4px 6px;min-width:74px;z-index:1}
-.ring .pl .av .face{width:32px;height:32px}
+.ring .pl{position:absolute;left:calc(50% + (50% - var(--hw)) * var(--sx));top:calc(50% + (50% - var(--hh)) * var(--sy));transform:translate(-50%,-50%);padding:4px 6px;width:calc(var(--fs) + 30px);min-width:0;z-index:1}
+.ring .pl .av .face{width:var(--fs);height:var(--fs)}
 .ring .pl.hold{transform:translate(-50%,-50%) scale(1.08)}
-.bpos{position:absolute;left:calc(50% + (50% - 46px) * var(--sx,0));top:calc(50% + (50% - 40px) * var(--sy,0));width:0;height:0;display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none}
+.bpos{position:absolute;left:calc(50% + (50% - var(--hw)) * var(--sx,0));top:calc(50% + (50% - var(--hh)) * var(--sy,0));width:0;height:0;display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none}
 .ring .bomb{font-size:clamp(40px,8dvh,70px)}
 .ring-v .bq{margin-top:0;flex:none}.ring-v .msg{flex:none}
 /* tarjetas */
@@ -184,7 +189,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-12-01 · v0.3.6';
+const BUILD = '2026-12-01 · v0.3.7';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -199,6 +204,7 @@ const VMAP = Object.fromEntries(VERBS.map(v => [v.inf, v]));
 const FACE = f => {
   const S = f.skin, H = f.hair, L = `<path d="M12 17Q11 8 20 8Q29 8 28 17Q26 12 20 12Q14 12 12 17Z" fill="${H}"/>`;
   const hairTop = { short: L, long: L, curly: `<g fill="${H}"><circle cx="13" cy="13" r="4"/><circle cx="17" cy="9.5" r="4"/><circle cx="23" cy="9.5" r="4"/><circle cx="27" cy="13" r="4"/><circle cx="20" cy="8.5" r="3.5"/></g>`,
+    quiff: `<path d="M11.8 18.5Q10.6 9.5 15.5 7.6Q18.5 4.2 24.5 5.6Q29.6 7.4 28.4 13.2L28.2 18.5Q27.4 12.6 24.2 11.2Q21 13.2 16.4 12.2Q13 13.4 11.8 18.5Z" fill="${H}"/><path d="M17 8.4Q21.5 6.4 26 8.6" stroke="#fff" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/>`,
     old: `<g fill="${H}"><path d="M11.5 20Q10 10 16 9Q14 13 13.5 20Z"/><path d="M28.5 20Q30 10 24 9Q26 13 26.5 20Z"/><path d="M15 10Q20 5 25 10Q20 8 15 10Z"/></g>`, none: '' }[f.top];
   const back = f.top === 'long' ? `<path d="M10.5 19Q10 7 20 7Q30 7 29.5 19L${f.len || 31} 32L${40 - (f.len || 31)} 32Z" fill="${H}"/>` : f.top === 'curly' && f.len ? `<path d="M11 15L9 30L31 30L29 15Z" fill="${H}"/>` : '';
   const big = f.big ? 2 : 0;
@@ -206,10 +212,13 @@ const FACE = f => {
   if (f.tee) body += `<path d="M15 31L20 37L25 31Z" fill="#fff"/><g stroke="#1a1a1a" stroke-width="1.1"><path d="M16 32.2H24M17.2 34H22.8M18.4 35.8H21.6"/></g>`;
   if (f.stripes) body += `<g stroke="#fff" stroke-width="1.3"><path d="M7 34H33M5.5 37H34.5M5 40H35"/></g>`;
   if (f.stripesThin) body += `<g stroke="#8a4a60" stroke-width=".7"><path d="M6 34H34M4.5 37H35.5M3.5 40H36.5"/></g>`;
+  if (f.collar) body += `<path d="M15.6 30.2L20 35.6L24.4 30.2L22.6 30.6L20 33.4L17.4 30.6Z" fill="${f.collar}"/><path d="M20 35.6V41" stroke="#000" stroke-opacity=".18" stroke-width=".6"/>`;
   if (f.coat) body += `<path d="M14 31L20 40L26 31L29 32L23 41H17L11 32Z" fill="${f.coat}"/><path d="M17 31L20 37L23 31Z" fill="#fff"/>`;
   let x = '';
+  if (f.brows) x += `<path d="M14.7 15.7Q16.8 14.5 18.7 15.3M21.3 15.3Q23.2 14.5 25.3 15.7" stroke="${f.brows}" stroke-width="1.15" fill="none" stroke-linecap="round"/>`;
+  if (f.shine) x += `<circle cx="17.2" cy="17.6" r=".38" fill="#fff"/><circle cx="23.6" cy="17.6" r=".38" fill="#fff"/>`;
   if (f.freckles) x += `<g fill="#d9824b"><circle cx="15.5" cy="21" r=".55"/><circle cx="17" cy="21.8" r=".55"/><circle cx="23" cy="21.8" r=".55"/><circle cx="24.5" cy="21" r=".55"/></g>`;
-  if (f.beard) x += `<path d="M12.3 20Q12.5 28.5 20 29Q27.5 28.5 27.7 20Q26 26 20 26.5Q14 26 12.3 20Z" fill="${f.beard}" opacity="${f.stubble ? .45 : 1}"/>`;
+  if (f.beard) x += `<path d="M12.3 20Q12.5 28.5 20 29Q27.5 28.5 27.7 20Q26 26 20 26.5Q14 26 12.3 20Z" fill="${f.beard}" opacity="${f.stubble ? (f.stubble === 1 ? .45 : f.stubble) : 1}"/>`;
   if (f.goatee) x += `<path d="M16.5 25.5Q20 31 23.5 25.5Q20 27.3 16.5 25.5Z" fill="${f.goatee}"/>`;
   if (f.tache) x += `<path d="M15.5 23.6Q20 20.6 24.5 23.6Q20 22.6 15.5 23.6Z" fill="${f.tache}" stroke="${f.tache}" stroke-width="1"/>`;
   if (f.shades) x += `<g fill="#2c4a3c"><rect x="13" y="9" width="6" height="3.2" rx="1.4"/><rect x="21" y="9" width="6" height="3.2" rx="1.4"/><rect x="18.5" y="9.8" width="3" height=".9"/></g>`;
@@ -226,9 +235,13 @@ const BOTNAMES = [
   { n: 'Stephan', w: 1, f: { bg: '#f3eadf', skin: '#e9bf9f', hair: '#4a3324', top: 'short', shirt: '#b08d62', coat: '#9a7a50', beard: '#4a3324', tache: '#3b281b' } },
   { n: 'Havana', w: 1, f: { bg: '#e2f0f7', skin: '#f5d9c6', hair: '#b8955c', top: 'short', shirt: '#2f5d7c' } }
 ].map(p => ({ ...p, e: FACE(p.f) }));
-const ME = { n: 'Tú', e: FACE({ bg: '#e3f1ff', skin: '#f6d2bb', hair: '#d8662a', top: 'short', shirt: '#8d96a0', freckles: 1, beard: '#d8662a', stubble: 1 }) };
-// n classmates, priority ones more likely; no one twice.
-const pickBots = n => { const pool = BOTNAMES.slice(), out = []; while (out.length < n && pool.length) { let r = rnd() * pool.reduce((s, p) => s + p.w, 0), i = 0; while ((r -= pool[i].w) > 0) i++; out.push(pool.splice(i, 1)[0]); } return out; };
+// Aidan: the default player. Everyone in CAST can be "you" (S.me, picked on the home screen); the rest are the bots.
+const CAST = [{ n: 'Aidan', w: 3, e: FACE({ bg: '#e3f1ff', skin: '#f6d2bb', hair: '#d0612a', top: 'quiff', shirt: '#2f4f6f', collar: '#f4f6f8', freckles: 1, beard: '#c45a26', stubble: .7, brows: '#b8541f', shine: 1 }) }, ...BOTNAMES]
+  .map(p => ({ ...p, id: p.n.toLowerCase() }));
+const meC = () => CAST.find(c => c.id === S.me) || CAST[0];
+const me = () => ({ n: 'Tú', e: meC().e });
+// n classmates (never the one you are), priority ones more likely; no one twice.
+const pickBots = n => { const pool = CAST.filter(c => c !== meC()), out = []; while (out.length < n && pool.length) { let r = rnd() * pool.reduce((s, p) => s + p.w, 0), i = 0; while ((r -= pool[i].w) > 0) i++; out.push(pool.splice(i, 1)[0]); } return out; };
 
 /* timers: every screen change clears them (see go) */
 let TM = [];
@@ -239,7 +252,7 @@ const clearTM = () => { TM.forEach(id => clearTimeout(id)); TM = []; };
 /* ===== saved state ===== */
 const KEY = TEST ? 'vamos.test' : 'vamos.v1';
 if (TEST) localStorage.removeItem(KEY);
-const fresh = () => ({ v: 1, set: { sound: true, strict: false }, setup: {}, plan: { day: 1, done: [] }, forms: {}, tense: {}, gram: {}, voc: {}, best: {}, bots: {}, log: {} });
+const fresh = () => ({ v: 1, set: { sound: true, strict: false }, setup: {}, plan: { day: 1, done: [] }, me: 'aidan', forms: {}, tense: {}, gram: {}, voc: {}, best: {}, bots: {}, log: {} });
 let S;
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
@@ -443,11 +456,13 @@ function home() {
       ${all ? `<button class="btn gold" id="nextDay">🎉 ¡Día completado! Empezar el día ${d + 1} →</button>` : ''}
     </section>
     <section class="tiles">${Object.entries(GAMES).map(([k, g]) => `<button class="tile ${g.soon ? 'soon' : ''}" data-g="${k}"><span class="te">${g.e}</span><span><b>${g.n}</b><small>${g.d}</small></span></button>`).join('')}</section>
+    <section class="who"><h3>¿Quién eres?</h3><div class="whos">${CAST.map(c => `<button class="wc ${c === meC() ? 'on' : ''}" data-me="${c.id}">${c.e}<span>${esc(c.n)}</span></button>`).join('')}</div></section>
     <nav class="foot"><button class="btn alt" id="toProg">📈 Progreso</button><button class="btn alt" id="toSet">⚙️ Ajustes</button></nav>
     <div class="stamp">${BUILD}</div>`, { back: false });
   $$('.act').forEach(b => b.onclick = () => startAct(+b.dataset.act));
   $$('.tile').forEach(b => b.onclick = () => { if (!GAMES[b.dataset.g].soon) setup(b.dataset.g); });
   if (all) $('#nextDay').onclick = () => { S.plan.day++; S.plan.done = []; save(); snd('win'); home(); };
+  $$('.wc').forEach(b => b.onclick = () => { S.me = b.dataset.me; save(); snd('pop'); $$('.wc').forEach(x => x.classList.toggle('on', x === b)); });
   $('#toProg').onclick = progress;
   $('#toSet').onclick = settings;
 }
@@ -651,7 +666,7 @@ function playTres(o) {
   const G = { cells: Array.from({ length: 9 }, () => ({ q: makePrompt(o), own: '' })), state: 'wait', sel: -1, hl: -1, win: null };
   const meFirst = S.tresNext !== 'bot';
   S.tresNext = meFirst ? 'bot' : 'me'; save();
-  screen('⭕ Tres en raya', `<div class="vs"><span class="me">✕ ${ME.e}</span><span class="vsx">contra</span><span class="bo">◯ ${bot.e} ${bot.n} · ${B.name}</span></div>
+  screen('⭕ Tres en raya', `<div class="vs"><span class="me">✕ ${me().e}</span><span class="vsx">contra</span><span class="bo">◯ ${bot.e} ${bot.n} · ${B.name}</span></div>
     <div class="board" id="board"></div><div style="flex:1"></div>
     <div class="panel"><div id="msg" class="msg"></div><div id="qq" class="qline"></div>${ansBox()}</div>`, { cls: 'g-tres' });
   const inp = wireAns(submit);
@@ -754,7 +769,7 @@ function playTres(o) {
 /* ===== La bomba (pass the bomb) ===== */
 function playBomba(o) {
   const B = C.BOTS[o.diff];
-  const P = [{ ...ME, me: 1, lives: 3 }, ...pickBots(o.bots).map(b => ({ n: b.n, e: b.e, lives: 3 }))];
+  const P = [{ ...me(), me: 1, lives: 3 }, ...pickBots(o.bots).map(b => ({ n: b.n, e: b.e, lives: 3 }))];
   const G = { h: 0, q: null, live: false, tok: 0 };
   const ring = o.view === 'ring';
   const top = ring ? `<div class="ring" id="ring"><div class="seats" id="pl"></div><div class="bpos" id="bpos"><div class="bomb" id="bomb">💣</div></div></div><div class="bq" id="bq"></div><div id="msg" class="msg"></div>`
@@ -775,7 +790,7 @@ function playBomba(o) {
   function moveBomb(i, from) {
     const b = $('#bpos'); if (!b) return;
     const r0 = b.getBoundingClientRect(), [x, y] = seat(i);
-    b.style.setProperty('--sx', (x * .38).toFixed(3)); b.style.setProperty('--sy', (y * .38).toFixed(3));
+    b.style.setProperty('--sx', (x * .3).toFixed(3)); b.style.setProperty('--sy', (y * .3).toFixed(3));
     if (from == null || from === i || RM.matches || (TEST && !Q.has('anim')) || !b.animate) return;
     const r1 = b.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
     const lift = 40 + Math.hypot(dx, dy) * .25;
