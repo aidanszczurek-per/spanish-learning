@@ -127,6 +127,32 @@ def play_empareja(pg, emode, shoot=None):
     return modal(pg)
 
 
+def play_habla(pg, name):
+    pg.evaluate("APP.launch('habla', {topic:'medico'})")
+    for j in range(7):
+        if modal(pg): return True
+        type_answer(pg, 'Te recomiendo que vayas al médico y que descanses' if j % 2 else 'no sé')
+        if j == 0 and OUT: shot(pg, f'{name}-habla.png')
+        pg.press('#inp', 'Enter')
+    return modal(pg)
+
+
+def play_quees(pg, name, mode):
+    pg.evaluate(f"APP.launch('quees', {{topic:'ciudad', mode:'{mode}'}})")
+    if OUT: shot(pg, f'{name}-quees.png')
+    for j in range(12):
+        if modal(pg): return True
+        if mode == 'pick':
+            pg.locator('#opts .opt').first.click(); pg.locator('#opts .opt').first.click()
+        else:
+            type_answer(pg, 'xx')
+        if pg.locator('#pc:not([hidden]) .opt').count():
+            pg.locator('#pc .opt').first.click(); pg.locator('#pc .opt').first.click()
+            if j == 0 and OUT: shot(pg, f'{name}-quees-pc.png')
+        pg.click('#nx')
+    return modal(pg)
+
+
 def play_help(pg, name, fails):
     """help bar: stem + ending chips, multiple choice, and the Repaso window"""
     pg.evaluate("APP.S.set.help='stem'; APP.launch('tarjetas', {tenses:['pret'], verbs:'irr', n:2})")
@@ -203,11 +229,18 @@ def main():
                 shot(pg, 'phone-rellena.png')
             if not play_empareja(pg, 'pic' if name == 'phone' else 'en', (lambda: shot(pg, 'phone-empareja.png')) if name == 'phone' else None):
                 fails.append(f'{name}: empareja did not finish')
+            if not play_habla(pg, name): fails.append(f'{name}: habla did not finish')
+            if not play_quees(pg, name, 'pick' if name == 'phone' else 'type'): fails.append(f'{name}: quees did not finish')
+            for g in ['habla', 'quees']:
+                pg.evaluate(f"APP.launch('{g}', {{topic:'casa', mode:'pick'}})")
+                if not fits(pg): fails.append(f'{name}: {g} screen scrolls')
             # plan: finish all 4 of day 1, then move to day 2
             pg.evaluate("APP.home()")
             st = pg.evaluate("APP.S.plan")
             if st['done'] != [] and st['done'] is not None and any(st['done']): fails.append(f'{name}: plan marked done without plan launch')
             pg.evaluate("APP.S.plan.done=[true,true,true,true]; APP.home()")
+            if pg.locator('#nextDay').count(): fails.append(f'{name}: day done with Habla still open')
+            pg.evaluate("APP.S.plan.done=[true,true,true,true,true]; APP.home()")
             if pg.locator('#nextDay').count() != 1: fails.append(f'{name}: no next-day button')
             pg.click('#nextDay')
             if pg.evaluate("APP.S.plan.day") != 2: fails.append(f'{name}: day did not advance')

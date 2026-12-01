@@ -174,7 +174,29 @@ button{font:inherit;cursor:pointer;color:inherit}
 h3{margin:4px 0 6px;font-size:16px}
 textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;font-size:12px;border:2px solid var(--line);border-radius:10px;padding:8px}
 .weak{font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}.weak b{color:var(--red)}
-@media (min-width:700px){.main{padding:16px 20px}.acts{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:700px){.main{padding:16px 20px}.acts{grid-template-columns:repeat(5,1fr)}}
+.acts .act:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:700px){.acts .act:last-child:nth-child(odd){grid-column:auto}}
+@media (max-width:520px){.tiles{grid-template-columns:repeat(4,1fr);gap:6px}.tile{flex-direction:column;gap:2px;padding:6px 2px;min-height:0;text-align:center;justify-content:center}.tile small{display:none}.tile b{font-size:12.5px;line-height:1.15}.tile .te{font-size:24px}}
+/* habla */
+.hq{flex:none}
+.hq .topic{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.hqq{font-size:clamp(18px,2.8dvh,23px);font-weight:700;margin:6px 0;line-height:1.3}
+.hs{font-size:15px;color:var(--sea);font-weight:600}
+.hres{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.hk2{display:flex;flex-wrap:wrap;gap:6px}.hk2 div{padding:4px 10px;border-radius:9px;font-weight:600;font-size:14px}
+.hk2 .y{background:#d9f2e3;color:#0b5c35}.hk2 .n{background:#fde0e0;color:#8a1219}
+.hv{font-size:14px;color:var(--muted)}
+.hex{display:flex;flex-direction:column;gap:4px}.hex b{font-size:13px;color:var(--muted)}
+.exb{border:0;background:var(--paper);border-radius:10px;padding:7px 10px;text-align:left;font-size:15px;color:var(--ink);box-shadow:0 1px 4px rgba(80,60,20,.12)}
+#mic.on{background:var(--red);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.7}}
+/* ¿qué es? */
+.pic{flex:1;min-height:100px;max-height:340px;border-radius:var(--r);background:linear-gradient(135deg,#fff6dc,#e3f1f7);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(80,60,20,.1);overflow:hidden}
+.pic span{font-size:clamp(64px,15dvh,150px);line-height:1}.pic img{width:100%;height:100%;object-fit:contain}
+.qen{text-align:center;min-height:20px;font-size:15px;color:var(--muted);flex:none}
+.pcq{grid-column:1/-1;text-align:center;font-weight:700}
+.ans .mic1{padding:11px 12px;flex:none}
 @media (max-height:620px){.plan h2{font-size:18px;margin:4px 0 8px}.act{min-height:44px}.tile{min-height:52px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -185,11 +207,12 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script src="content/verbs.js"></script>
 <script src="content/grammar.js"></script>
 <script src="content/vocab.js"></script>
+<script src="content/speak.js"></script>
 <script src="content/plan.js"></script>
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-12-01 · v0.3.7';
+const BUILD = '2026-12-01 · v0.4.1';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -236,7 +259,7 @@ const BOTNAMES = [
   { n: 'Havana', w: 1, f: { bg: '#e2f0f7', skin: '#f5d9c6', hair: '#b8955c', top: 'short', shirt: '#2f5d7c' } }
 ].map(p => ({ ...p, e: FACE(p.f) }));
 // Aidan: the default player. Everyone in CAST can be "you" (S.me, picked on the home screen); the rest are the bots.
-const CAST = [{ n: 'Aidan', w: 3, e: FACE({ bg: '#e3f1ff', skin: '#f6d2bb', hair: '#d0612a', top: 'quiff', shirt: '#2f4f6f', collar: '#f4f6f8', freckles: 1, beard: '#c45a26', stubble: .7, brows: '#b8541f', shine: 1 }) }, ...BOTNAMES]
+const CAST = [{ n: 'Aidan', w: 3, e: FACE({ bg: '#e3f1ff', skin: '#f6d2bb', hair: '#d0612a', top: 'short', shirt: '#2f4f6f', collar: '#f4f6f8', brows: '#e8cf9e', shine: 1 }) }, ...BOTNAMES]
   .map(p => ({ ...p, id: p.n.toLowerCase() }));
 const meC = () => CAST.find(c => c.id === S.me) || CAST[0];
 const me = () => ({ n: 'Tú', e: meC().e });
@@ -307,14 +330,14 @@ const GAMES = {
   bomba: { n: 'La bomba', e: '💣', d: 'Conjuga antes del ¡BOOM!' },
   rellena: { n: 'Rellena', e: '✏️', d: 'Fichas con huecos' },
   empareja: { n: 'Empareja', e: '🧩', d: 'Vocabulario por temas' },
-  habla: { n: 'Habla', e: '🎙️', d: 'Muy pronto', soon: 1 },
-  quees: { n: '¿Qué es?', e: '🖼️', d: 'Muy pronto', soon: 1 }
+  habla: { n: 'Habla', e: '🎙️', d: 'Contesta en voz alta' },
+  quees: { n: '¿Qué es?', e: '🖼️', d: 'Nombra el dibujo' }
 };
 const gName = id => id === 'mix' ? 'Mezcla de todo' : (GRAMMAR_TOPICS.find(t => t.id === id) || {}).name || id;
 const vName = id => (VOCAB_TOPICS.find(t => t.id === id) || {}).name || id;
 
 function screen(title, body, opt = {}) {
-  clearTM();
+  clearTM(); hush();
   app.innerHTML = `<header class="top">${opt.back === false ? '' : '<button class="ib" data-a="home" aria-label="Inicio">←</button>'}<h1>${title}</h1><button class="ib" data-a="snd" aria-label="Sonido">${S.set.sound ? '🔊' : '🔇'}</button></header><main class="main ${opt.cls || ''}">${body}</main>`;
 }
 app.addEventListener('click', e => {
@@ -433,8 +456,9 @@ function dayActs(n) {
   return [
     { k: 'tarjetas', sub: ts, o: { tenses: d.t, verbs } },
     { k: 'rellena', sub: gName(d.g), o: { topic: d.g } },
-    { k: 'empareja', sub: vName(d.v), o: { topic: d.v } },
-    { k: d.game, sub: ts, o: { tenses: d.t, verbs } }
+    { k: n % 2 ? 'empareja' : 'quees', sub: vName(d.v), o: { topic: d.v } },
+    { k: d.game, sub: ts, o: { tenses: d.t, verbs } },
+    { k: 'habla', sub: vName(d.v), o: { topic: d.v } }
   ];
 }
 function startAct(i) {
@@ -471,7 +495,7 @@ function home() {
 function defaults(k) {
   return {
     tenses: ['pres', 'pret'], verbs: 'all', diff: 'normal', bots: 2, n: 8, view: 'row',
-    topic: k === 'empareja' ? VOCAB_TOPICS[0].id : GRAMMAR_TOPICS[0].id,
+    topic: ['empareja', 'habla', 'quees'].includes(k) ? VOCAB_TOPICS[0].id : GRAMMAR_TOPICS[0].id,
     mode: coarse ? 'pick' : 'type', emode: 'en'
   };
 }
@@ -485,15 +509,18 @@ const F = {
   gtopic: { l: 'Tema', key: 'topic', col: 1, opts: () => GRAMMAR_TOPICS.map(t => [t.id, `${esc(t.name)} <small>${esc(t.sub)}</small>`]).concat([['mix', 'Mezcla de todo <small>todos los temas</small>']]) },
   vtopic: { l: 'Tema', key: 'topic', col: 1, opts: () => VOCAB_TOPICS.map(t => [t.id, `${t.e} ${esc(t.name)}`]) },
   mode: { l: 'Responder', opts: () => [['type', '⌨️ Escribir'], ['pick', '👆 Elegir']] },
+  qmode: { l: 'Responder', key: 'mode', opts: () => [['type', SR ? '⌨️ Escribir o 🎙️ decir' : '⌨️ Escribir'], ['pick', '👆 Elegir']] },
   emode: { l: 'Emparejar con', opts: () => [['en', '🇬🇧 Inglés'], ['pic', '🖼️ Dibujos']] }
 };
-const FIELDS = { tarjetas: ['tenses', 'verbs', 'n'], tres: ['tenses', 'verbs', 'diff'], bomba: ['tenses', 'verbs', 'diff', 'bots', 'view'], rellena: ['gtopic', 'mode'], empareja: ['vtopic', 'emode'] };
+const FIELDS = { tarjetas: ['tenses', 'verbs', 'n'], tres: ['tenses', 'verbs', 'diff'], bomba: ['tenses', 'verbs', 'diff', 'bots', 'view'], rellena: ['gtopic', 'mode'], empareja: ['vtopic', 'emode'], habla: ['vtopic'], quees: ['vtopic', 'qmode'] };
 const INTRO = {
   tarjetas: 'Cada verbo sale en 3 formas (1 de 3, 2 de 3…), mezcladas con los otros verbos. Lo que fallas vuelve antes.',
   tres: 'Elige casilla y conjuga para ganarla. Si fallas, el bot puede robártela (y al revés).',
   bomba: 'Conjuga bien para pasar la bomba. Nadie sabe cuándo explota… ¡3 vidas!',
   rellena: '10 frases con hueco. Después de cada una, verás por qué.',
-  empareja: 'Toca una palabra y luego su pareja. Cada error suma 3 segundos.'
+  empareja: 'Toca una palabra y luego su pareja. Cada error suma 3 segundos.',
+  habla: '5 preguntas en voz alta. Contesta hablando (🎙️) o escribiendo: la app busca las palabras y estructuras clave y te enseña ejemplos.',
+  quees: '10 dibujos del tema: di o escribe qué es (con el artículo, si puedes). En la ciudad, di también si es una ventaja o una desventaja.'
 };
 function setup(k) {
   const o = Object.assign(defaults(k), S.setup[k] || {});
@@ -518,7 +545,7 @@ function setup(k) {
   };
   draw();
 }
-function launch(k, o) { ({ tarjetas: playTarjetas, tres: playTres, bomba: playBomba, rellena: playRellena, empareja: playEmpareja })[k](o); }
+function launch(k, o) { ({ tarjetas: playTarjetas, tres: playTres, bomba: playBomba, rellena: playRellena, empareja: playEmpareja, habla: playHabla, quees: playQuees })[k](o); }
 
 /* end-of-game window; marks the plan activity done */
 function endModal(k, o, { e, title, lines = [] }) {
@@ -963,6 +990,160 @@ function playEmpareja(o) {
     endModal('empareja', o, { e: rec ? '🏆' : '🧩', title: `${t} segundos`, lines: [`${misses} ${misses === 1 ? 'error' : 'errores'} (+${pen} s)`, rec ? '¡Nuevo récord!' : `Tu récord: ${prev} s`] });
   }
   deal();
+}
+
+/* ===== voice: read aloud (speechSynthesis) and listen (SpeechRecognition, es-ES) ===== */
+const SR = TEST ? null : (window.SpeechRecognition || window.webkitSpeechRecognition || null);
+let REC = null;
+function say(t) {
+  if (TEST || !S.set.sound || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(t), V = speechSynthesis.getVoices();
+  u.lang = 'es-ES'; u.rate = 0.95;
+  const v = V.find(x => x.lang === 'es-ES') || V.find(x => /^es/.test(x.lang)); if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function hush() {
+  if (REC) { const r = REC; REC = null; try { r.abort(); } catch (e) { } }
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+// the 🎙️ button (#mic): listen once, write the words into the answer box as they come, then onDone(text).
+// ok() says whether listening is allowed right now. No mic (Firefox, test mode) → the button hides.
+function wireMic(inp, onDone, ok, label) {
+  const b = $('#mic'); if (!b) return;
+  if (!SR) { b.hidden = true; return; }
+  const idle = () => { b.classList.remove('on'); b.textContent = label; };
+  b.onclick = () => {
+    if (REC) { REC.stop(); return; }
+    if (!ok()) return;
+    hush();
+    const r = REC = new SR(); let txt = '', err = null;
+    r.lang = 'es-ES'; r.interimResults = true; r.continuous = false;
+    r.onresult = e => { txt = [...e.results].map(x => x[0].transcript).join(' '); inp.value = txt; };
+    r.onerror = e => { err = e.error; };
+    r.onend = () => {
+      if (REC !== r) return; REC = null; idle();
+      if (err === 'not-allowed' || err === 'service-not-allowed') { b.hidden = true; $('#msg').innerHTML = '<span class="fb warn">Sin permiso para el micrófono: escribe tu respuesta</span>'; }
+      else if (txt.trim()) onDone(txt);
+      else $('#msg').innerHTML = '<span class="fb warn">No te he oído. Toca 🎙️ otra vez.</span>';
+    };
+    b.classList.add('on'); b.textContent = '⏹️'; inp.value = '';
+    try { r.start(); } catch (e) { REC = null; idle(); }
+  };
+}
+const bareEs = es => es.replace(/^(el|la|los|las) /, '');
+const vocKey = es => bareEs(es).replace(/^(estar|ser|tener|darle) /, '');
+
+/* ===== Habla (speaking) ===== */
+function playHabla(o) {
+  const cards = shuffle(SPEAK[o.topic] || SPEAK.medico).slice(0, 5), words = VOCAB[o.topic] || [];
+  let i = 0, state = 'ask', full = 0, parts = 0, tot = 0;
+  screen('🎙️ Habla', `<div class="prog" id="prog"></div>
+    <div class="card hq"><div class="topic">${esc(vName(o.topic))}</div><div class="hqq" id="q"></div><div class="hs" id="s"></div></div>
+    <div class="hres" id="res"></div>
+    <div class="panel"><div id="msg" class="msg"></div><div class="row2"><button class="btn alt" id="rep">🔊 Escuchar</button><button class="btn gold" id="mic">🎙️ Hablar</button></div>${ansBox('Habla o escribe tu respuesta…')}<button class="btn" id="nx" hidden>Siguiente →</button></div>`);
+  const inp = wireAns(v => { if (state === 'shown') return next(); if (v.trim()) answer(v); });
+  $('#help').remove();
+  wireMic(inp, answer, () => state === 'ask', '🎙️ Hablar');
+  $('#rep').onclick = () => say(cards[i].q);
+  $('#res').onclick = e => { const b = e.target.closest('[data-say]'); if (b) say(b.dataset.say); };
+  function ask() {
+    const c = cards[i]; state = 'ask';
+    $('#prog').innerHTML = progBar(i, cards.length);
+    $('#q').textContent = c.q; $('#s').textContent = '🎯 ' + c.s;
+    $('#res').innerHTML = `<div class="hint">${SR ? 'Toca 🎙️ y contesta en voz alta, o escribe.' : 'Escribe tu respuesta (aquí no hay micrófono).'} Usa la estructura 🎯 y palabras del tema.</div>`;
+    $('#msg').innerHTML = ''; $('#nx').hidden = true; inp.value = '';
+    say(c.q);
+  }
+  function answer(v) {
+    if (state !== 'ask') return;
+    const c = cards[i], hit = C.speakCheck(v, c.k), n = hit.filter(Boolean).length, all = n === c.k.length;
+    state = 'shown'; inp.value = v; tot += c.k.length; parts += n; if (all) full++;
+    const used = words.filter(w => C.speakCheck(v, [vocKey(w.es)])[0]).map(w => w.es);
+    logAns(); save(); snd(all ? 'ok' : n ? 'pop' : 'bad');
+    $('#msg').innerHTML = all ? '<span class="fb ok">✓ ¡Muy bien! Lo has usado todo.</span>' : `<span class="fb ${n ? 'warn' : 'bad'}">${n} de ${c.k.length}: mira lo que falta</span>`;
+    $('#res').innerHTML = `<div class="hk2">${c.k.map((k, j) => `<div class="${hit[j] ? 'y' : 'n'}">${hit[j] ? '✓' : '✗'} ${esc(C.keyLabel(k))}</div>`).join('')}</div>
+      ${used.length ? `<div class="hv">📚 Palabras del tema: <b>${used.map(esc).join(', ')}</b></div>` : ''}
+      <div class="hex"><b>Ejemplos (toca para oír)</b>${c.ex.map(e => `<button class="exb" data-say="${esc(e)}">🔊 ${esc(e)}</button>`).join('')}</div>`;
+    $('#nx').hidden = false;
+  }
+  function next() {
+    i++;
+    if (i < cards.length) return ask();
+    const k = 'hab:' + o.topic, best = Math.max(S.best[k] || 0, full); S.best[k] = best; save();
+    snd(full >= 4 ? 'win' : 'pop');
+    endModal('habla', o, { e: full >= 4 ? '🏆' : full >= 2 ? '🎉' : '💪', title: `${full} / ${cards.length} completas`,
+      lines: [`Has usado ${parts} de ${tot} cosas clave.`, `Tu mejor resultado en este tema: ${best}/${cards.length}`] });
+  }
+  $('#nx').onclick = next;
+  ask();
+}
+
+/* ===== ¿Qué es? (name the picture) =====
+   Picture: img/<topic>/<w.img> when the word has an img field, else the emoji on a coloured card.
+   City words (pc '+'/'-') add a follow-up: ¿ventaja o desventaja? */
+function playQuees(o) {
+  const L = VOCAB[o.topic] || VOCAB.medico, items = shuffle(L).slice(0, 10), pickMode = o.mode === 'pick';
+  let i = 0, score = 0, max = 0, state = 'ask', sel = null, opts = [], pcSel = null;
+  const missed = [];
+  screen('🖼️ ¿Qué es?', `<div class="prog" id="prog"></div><div class="pic" id="pic"></div><div class="qen" id="en"></div>
+    <div class="panel"><div id="msg" class="msg"></div><div class="opts" id="pc" hidden></div>${pickMode ? '<div class="opts" id="opts"></div><div class="hint" id="hint">Toca una respuesta y otra vez para confirmar</div>' : ansBox('¿Qué es? (con el artículo)')}<button class="btn" id="nx" hidden>Siguiente →</button></div>`);
+  let inp = null;
+  if (!pickMode) {
+    inp = wireAns(v => { if (state === 'shown') return next(); if (state === 'ask' && v.trim()) answer(v); });
+    $('.ans').insertAdjacentHTML('afterbegin', '<button class="btn alt mic1" id="mic" aria-label="Decirlo">🎙️</button>');
+    wireMic(inp, answer, () => state === 'ask', '🎙️');
+  }
+  const w = () => items[i];
+  function drawOpts() {
+    $('#opts').innerHTML = opts.map(x => `<button class="opt ${x === sel ? 'sel' : ''} ${state !== 'ask' && x === w().es ? 'right' : ''} ${state !== 'ask' && x === sel && x !== w().es ? 'wrong' : ''}">${esc(x)}</button>`).join('');
+    $$('#opts .opt').forEach((b, j) => b.onclick = () => {
+      if (state !== 'ask') return;
+      if (sel === opts[j]) answer(opts[j]); else { sel = opts[j]; snd('pop'); drawOpts(); }
+    });
+  }
+  function drawPc() {
+    const W = w();
+    $('#pc').hidden = false;
+    $('#pc').innerHTML = '<div class="pcq">¿Es una ventaja o una desventaja?</div>' + [['+', '👍 Ventaja'], ['-', '👎 Desventaja']].map(([k, l]) =>
+      `<button class="opt ${pcSel === k ? 'sel' : ''} ${state === 'shown' && k === W.pc ? 'right' : ''} ${state === 'shown' && k === pcSel && k !== W.pc ? 'wrong' : ''}" data-pc="${k}">${l}</button>`).join('');
+    $$('#pc .opt').forEach(b => b.onclick = () => {
+      if (state !== 'pc') return;
+      const k = b.dataset.pc;
+      if (pcSel !== k) { pcSel = k; snd('pop'); return drawPc(); }
+      const good = k === W.pc; good ? (score++, snd('ok')) : snd('bad');
+      state = 'shown'; drawPc(); $('#nx').hidden = false;
+    });
+  }
+  function ask() {
+    const W = w(); state = 'ask'; sel = null; pcSel = null;
+    $('#prog').innerHTML = progBar(i, items.length);
+    $('#pic').innerHTML = W.img ? `<img src="img/${o.topic}/${encodeURIComponent(W.img)}" alt="">` : `<span>${W.e}</span>`;
+    $('#en').textContent = ''; $('#msg').innerHTML = ''; $('#nx').hidden = true; $('#pc').hidden = true; $('#pc').innerHTML = '';
+    const others = shuffle(L.filter(x => x !== W)).slice(0, 3).map(x => x.es);
+    if (pickMode) { opts = shuffle([W.es, ...others]); drawOpts(); $('#hint').hidden = false; }
+    else { inp.value = ''; helpQ({ a: W.es, o: others }); inp.focus(); }
+  }
+  function answer(v) {
+    if (state !== 'ask') return;
+    const W = w(), g = grade(v, W.es, [bareEs(W.es)]);
+    const st = S.voc[o.topic + '|' + W.es] || (S.voc[o.topic + '|' + W.es] = { ok: 0, bad: 0 });
+    max++; g.good ? (st.ok++, score++, snd('ok')) : (st.bad++, snd('bad'), missed.push(W));
+    logAns(); save();
+    state = W.pc ? 'pc' : 'shown';
+    $('#msg').innerHTML = fb(g, W.es); $('#en').textContent = '💬 ' + W.en;
+    if (pickMode) { drawOpts(); $('#hint').hidden = true; } else helpQ(null);
+    if (W.pc) { max++; drawPc(); } else $('#nx').hidden = false;
+  }
+  function next() {
+    i++;
+    if (i < items.length) return ask();
+    const k = `qe:${o.topic}`, pct = Math.round(score / max * 100), best = Math.max(S.best[k] || 0, pct); S.best[k] = best; save();
+    snd(pct >= 70 ? 'win' : 'pop');
+    endModal('quees', o, { e: pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : '💪', title: `${score} / ${max}`,
+      lines: [`Tu mejor nota en este tema: ${best}%`].concat(missed.length ? ['Para repasar:<br>' + missed.slice(0, 6).map(x => `${x.e} <b>${esc(x.es)}</b> · ${esc(x.en)}`).join('<br>')] : []) });
+  }
+  $('#nx').onclick = next;
+  ask();
 }
 
 /* ===== progress, settings, moving progress between devices ===== */

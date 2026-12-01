@@ -3,7 +3,7 @@
 Search this file for a feature before working on it.
 
 ## Files and load order
-`index.html` loads, in order: `js/core.js` → `content/verbs.js` → `content/grammar.js` → `content/vocab.js` → `content/plan.js` → the app script inside `index.html`. Content files use `var` globals (`VERBS`, `GRAMMAR_TOPICS`, `GRAMMAR`, `VOCAB_TOPICS`, `VOCAB`, `PLAN`). There is no build step.
+`index.html` loads, in order: `js/core.js` → `content/verbs.js` → `content/grammar.js` → `content/vocab.js` → `content/speak.js` → `content/plan.js` → the app script inside `index.html`. Content files use `var` globals (`VERBS`, `GRAMMAR_TOPICS`, `GRAMMAR`, `VOCAB_TOPICS`, `VOCAB`, `SPEAK`, `PERF_RX`, `PLUS_RX`, `PLAN`). There is no build step.
 
 ## Conjugation engine (`js/core.js`)
 - `CORE.conj(verb, tense, person)` returns one form. Tenses: `pres pret impf fut cond perf plus subj`; persons 0–5 = yo, tú, él/ella, nosotros, vosotros, ellos/ellas. `CORE.table(verb, tense)` returns all 6.
@@ -11,6 +11,7 @@ Search this file for a feature before working on it.
 - Reflexive verbs end in `se` (ducharse): pronoun added in front of every form ("me he duchado").
 - `CORE.isIrregular(v)`: has any irregular field. Used for the "Irregulares" filter and the bot's regularised mistakes.
 - `CORE.check(input, answer, alts)` → `ok | accent | bad`. Strips punctuation, case, extra spaces, and a leading subject pronoun. `accent` = same letters without accents/ñ.
+- `CORE.speakCheck(text, keys)` → one true/false per Habla key group; `CORE.keyLabel(k)` the short label shown.
 - `CORE.BOTS` (acc, smart, think ms), `CORE.botTry(level, v, t, p, rnd)` → `{ok, said, right}`, `CORE.wrongAnswer`.
 
 ## App script (`index.html`)
@@ -23,11 +24,12 @@ Search this file for a feature before working on it.
 - **Prompts:** `pool(o)` verbs for a filter, `makePrompt(o)` → `{v, t, p, a}` (avoids the last 14 repeats; `verbs:'weak'` draws 70% from `weakForms`).
 - **Screens:** `home()`, `setup(game)` (fields from `FIELDS[game]` and `F`; text from `INTRO`), `launch(game, o)`, `progress()`, `settings()`.
 - **Plan:** `dayPlan(n)`, `dayActs(n)` (the 4 activities with their options), `startAct(i)` (passes `plan: i` in the options so `endModal` marks it done).
-- **Games:** `playTarjetas` (+ `buildDeck`, `mixDeck` the mixed play order (3 shuffled rounds) `seq` of [card, form]; `table()` draws the examples or the tense table, `view` remembers which), `playTres` (+ `LINES`; states pick/steal/wait/over), `CAST` = Aidan + `BOTNAMES` (each with `id`), `meC()` the picked one (`S.me`, default 'aidan', home `.who` picker), `me()` = {n:'Tú', e}; `pickBots` never picks `meC()`. `FACE` options include quiff, brows, shine, collar, stubble as opacity. `playBomba` (round/give/botAct/explode; `G.tok` stops old bot timers acting after a pass or explosion; `o.view` 'row'/'ring': Círculo puts `#pl` (`.seats`) and `#bpos` (wraps `#bomb`) in `.ring`, seats placed by CSS vars `--sx/--sy` = sin/cos of the seat angle (`seat(i)`), `moveBomb(i, from)` throws with the Web Animations API, skipped under reduced motion and in `?test` unless `&anim`), `playRellena` (+ `pickGram`), `playEmpareja`.
+- **Games:** `playTarjetas` (+ `buildDeck`, `mixDeck` the mixed play order (3 shuffled rounds) `seq` of [card, form]; `table()` draws the examples or the tense table, `view` remembers which), `playTres` (+ `LINES`; states pick/steal/wait/over), `CAST` = Aidan + `BOTNAMES` (each with `id`), `meC()` the picked one (`S.me`, default 'aidan', home `.who` picker), `me()` = {n:'Tú', e}; `pickBots` never picks `meC()`. `FACE` options include quiff, brows, shine, collar, stubble as opacity. `playBomba` (round/give/botAct/explode; `G.tok` stops old bot timers acting after a pass or explosion; `o.view` 'row'/'ring': Círculo puts `#pl` (`.seats`) and `#bpos` (wraps `#bomb`) in `.ring`, seats placed by CSS vars `--sx/--sy` = sin/cos of the seat angle (`seat(i)`), `moveBomb(i, from)` throws with the Web Animations API, skipped under reduced motion and in `?test` unless `&anim`), `playRellena` (+ `pickGram`), `playEmpareja`, `playHabla` (`hab:<topic>` best), `playQuees` (`qe:<topic>` best %; `#pc` the ventaja/desventaja follow-up).
+- **Voice:** `SR` (SpeechRecognition or null; null in test mode), `say(text)` reads aloud in es-ES (off with the sound or in test mode), `hush()` stops listening and speaking (called by `screen()`), `wireMic(inp, onDone, ok, label)` wires `#mic`, `bareEs`/`vocKey` strip the article for answers and vocab spotting.
 - **Moving progress:** `exportCode()` / `importCode()`; format `VAMOS1.<base64url of deflate-raw JSON>` (`VAMOS0.` without compression).
 - **Sound:** `snd(kind)` tiny WebAudio synth: ok, bad, tick, pop, win, boom. Off in test mode.
 - **Test hook:** `window.APP` (S, home, setup, launch, progress, settings, makePrompt, exportCode, importCode).
 
 ## Testing
 - `node Tools/check_content.mjs`: every verb/tense/person builds; 186 hand-checked forms (`FIX`); gap-fill items (one ___, options distinct, why present, 10+ per topic); vocab (no repeats per topic, emojis unique per topic); example sentences for every verb × tense × person (`--sample <verb>` prints some); plan references; bot accuracy within 4% over 2,000 tries; the answer checker.
-- `python Tools/test_app.py <folder>`: serves the repo on port 8766, plays all five games on desktop 1366x768 and phone 390x844 in test mode, checks plan day advance and the progress code round trip, fails on any page error, saves key screenshots. Playwright lives in a scratch venv (Edge, `channel='msedge'`).
+- `python Tools/test_app.py <folder>`: serves the repo on port 8766, plays all seven games on desktop 1366x768 and phone 390x844 in test mode, checks plan day advance and the progress code round trip, fails on any page error, saves key screenshots. Playwright lives in a scratch venv (Edge, `channel='msedge'`).

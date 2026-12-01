@@ -1,6 +1,6 @@
 /* Vocab topics (Empareja; later ¿Qué es? and Habla).
    es: Spanish (with article) · en: English · e: emoji placeholder picture
-   pc: '+' advantage / '-' disadvantage (city topic only).
+   pc: '+' advantage / '-' disadvantage (city topic only) · img: picture file in img/<topic>/ (optional).
    Adding words: notes/content-guide.md. Check with: node Tools/check_content.mjs */
 var VOCAB_TOPICS = [
   { id: 'medico', name: 'En el médico', e: '🩺' },

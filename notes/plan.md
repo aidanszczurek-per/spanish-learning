@@ -1,6 +1,6 @@
 # Spanish practice app ("¡Vamos!") — plan
 
-**Status (30/11/2026):** Stages 1 and 2 DONE. Next: Stage 3 (Habla + ¿Qué es?). The layout became: app at the repo root (`index.html`, `js/`, `content/`), notes in `notes/`, the checker is `node Tools/check_content.mjs` (not Python), and the engine builds conjugations from rules (109 verbs) instead of full tables.
+**Status (30/11/2026):** Stages 1, 2 and 3 DONE (Stage 3 in v0.4.0, 01/12/2026; ¿Qué es? pictures still emoji). Next: Stage 4. The layout became: app at the repo root (`index.html`, `js/`, `content/`), notes in `notes/`, the checker is `node Tools/check_content.mjs` (not Python), and the engine builds conjugations from rules (109 verbs) instead of full tables.
 
 ## Context
 Aidan just finished a month of B1 classes at Lacunza – International House San Sebastián and wants to keep learning over Christmas in the UK. They want a fun, game-based HTML app in the style of Fabled Foes (one big HTML page, content as data, docs folder, CLAUDE.md), built in the new folder `C:\Users\Aidan\Repos\spanish-learning`. The class style to copy: one topic per day, gap-fill worksheets, matching, speaking practice, and quick games (pass the bomb with verbs; noughts and crosses where you win a square by conjugating, and a miss lets the other player steal it). The app should have bots at different difficulty levels, a home screen and a daily plan.

@@ -10,9 +10,9 @@ const require = createRequire(import.meta.url);
 const CORE = require(path.join(ROOT, 'js/core.js'));
 const ctx = {};
 vm.createContext(ctx);
-for (const f of ['verbs', 'grammar', 'vocab', 'plan'])
+for (const f of ['verbs', 'grammar', 'vocab', 'speak', 'plan'])
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'content', f + '.js'), 'utf8').replace(/^var /gm, 'globalThis.'), ctx);
-const { VERBS, GRAMMAR, GRAMMAR_TOPICS, VOCAB, VOCAB_TOPICS, PLAN } = ctx;
+const { VERBS, GRAMMAR, GRAMMAR_TOPICS, VOCAB, VOCAB_TOPICS, PLAN, SPEAK } = ctx;
 
 const errs = [];
 const bad = m => errs.push(m);
@@ -135,6 +135,20 @@ for (const t of vTopics) {
 }
 for (const t of Object.keys(VOCAB)) if (!vTopics.has(t)) bad('VOCAB has a topic not in VOCAB_TOPICS: ' + t);
 
+// ---- Habla cards: 5+ per vocab topic, each example answer passes its own key groups ----
+let speakN = 0;
+for (const t of vTopics) {
+  const L = SPEAK[t] || [];
+  if (L.length < 5) bad(`speak ${t}: under 5 cards`);
+  for (const c of L) {
+    speakN++;
+    if (!c.q || !c.s || !c.k || !c.k.length || !c.ex || c.ex.length < 2) { bad(`speak ${t}: card missing q/s/k/ex: ${c.q}`); continue; }
+    for (const e of c.ex) { const r = CORE.speakCheck(e, c.k); if (r.includes(false)) bad(`speak ${t}: example misses key ${r.indexOf(false) + 1}: ${e}`); }
+  }
+}
+for (const t of Object.keys(SPEAK)) if (!vTopics.has(t)) bad('SPEAK has a topic not in VOCAB_TOPICS: ' + t);
+for (const t of vTopics) for (const w of VOCAB[t] || []) if (w.img && !fs.existsSync(path.join(ROOT, 'img', t, w.img))) bad(`vocab ${t}: picture not found img/${t}/${w.img}`);
+
 // ---- plan ----
 PLAN.forEach((d, i) => {
   const n = 'plan day ' + (i + 1);
@@ -173,4 +187,4 @@ if (errs.length) {
   process.exit(1);
 }
 const words = Object.values(VOCAB).reduce((n, l) => n + l.length, 0);
-console.log(`OK: ${VERBS.length} verbs (${fixN} hand-checked forms, ${exN} example sentences), ${GRAMMAR.length} gap-fills in ${gTopics.size} topics, ${words} words in ${vTopics.size} topics, ${PLAN.length} plan days. Bots: ${botLine.join(', ')}.`);
+console.log(`OK: ${VERBS.length} verbs (${fixN} hand-checked forms, ${exN} example sentences), ${GRAMMAR.length} gap-fills in ${gTopics.size} topics, ${words} words in ${vTopics.size} topics, ${speakN} Habla cards, ${PLAN.length} plan days. Bots: ${botLine.join(', ')}.`);

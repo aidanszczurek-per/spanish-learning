@@ -1,7 +1,7 @@
 /* The daily plan: one topic per day, like a Lacunza class day.
    t: tenses for verb games · g: grammar topic (GRAMMAR_TOPICS id, or 'mix') · v: vocab topic (VOCAB_TOPICS id)
    game: 'tres' or 'bomba' for the day's 1v1 / group game · irr: irregular verbs only.
-   After day 20 the plan loops (Ronda 2, 3…). Habla and ¿Qué es? join the days in Stage 3. */
+   After day 20 the plan loops (Ronda 2, 3…). Each day = Tarjetas, Rellena, Empareja (odd days) / ¿Qué es? (even days), the game, Habla (index.html dayActs). */
 var PLAN = [
   { title: 'El pasado: ¿qué hiciste?', t: ['pret'], g: 'ind-imp', v: 'viajes', game: 'tres' },
   { title: 'Cuando era pequeño…', t: ['impf'], g: 'ind-imp', v: 'emociones', game: 'bomba' },

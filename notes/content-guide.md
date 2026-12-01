@@ -23,6 +23,11 @@ All content is in `content/`. After any change run `node Tools/check_content.mjs
 - `{ es: 'el atasco', en: 'traffic jam', e: '🚦' }` with the article. The emoji is the placeholder picture and must be unique within the topic. City words take `pc: '+'` or `'-'`.
 - New topic: add `{ id, name, e }` to `VOCAB_TOPICS` and a list (12+ words) to `VOCAB`.
 
+- Picture for ¿Qué es?: save it as `img/<topic>/<file>` and add `img: '<file>'` to the word (prompts in `notes/image-prompts.md`).
+
+## A new Habla card (`content/speak.js`)
+`{ q: question, s: structure to use, k: [key groups], ex: [2 example answers] }` under the vocab topic id (5+ per topic). A key group is `'a|b|c'`: one item must appear, matched at the start of a word with accents and case ignored (`'simpatic'` matches simpático/simpática; end an item with a space for a whole word: `'es '`). For patterns use `['label', REGEX]` (`PERF_RX`, `PLUS_RX` are ready). The checker fails if an example answer misses one of its own groups.
+
 ## A new plan day (`content/plan.js`)
 `{ title, t: [tenses], g: grammar topic id or 'mix', v: vocab topic id, game: 'tres' | 'bomba', irr: true (optional, irregular verbs only) }`.
 

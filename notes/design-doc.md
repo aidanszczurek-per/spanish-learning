@@ -42,11 +42,15 @@ A bot's wrong answer is a believable mistake: the regular form of an irregular v
 
 **Empareja (matching).** Up to 18 words from one vocab topic, in rounds of 6. Tap a Spanish word, then its English (or picture). A wrong pair costs +3 s. Best time per topic and mode is kept.
 
+**Habla (speaking).** 5 cards from one vocab topic (`content/speak.js`). The question is read aloud (speechSynthesis, es-ES; off when the sound is off). You answer with 🎙️ (SpeechRecognition, es-ES, the words appear in the answer box as you speak) or by typing. The app checks each key group (a structure such as "te recomiendo que" plus a subjunctive form), shows ✓/✗ per group, the topic words you used, and two example answers you can tap to hear. A card is "complete" when every group is there; best per topic is kept (`hab:<topic>`). No mic (Firefox, permission refused, test mode): the 🎙️ button hides and typing works as normal.
+
+**¿Qué es? (name the picture).** 10 words from one vocab topic. The picture is `img/<topic>/<img>` when the word has an `img` field, otherwise its emoji on a coloured card. Answer by typing (article optional; the help bar works), by saying it (🎙️ in the answer row) or by picking from 4 (tap, tap again). City words then ask "¿Es una ventaja o una desventaja?" for an extra point. Results count in the same word stats as Empareja; best % per topic (`qe:<topic>`). Image prompts: `notes/image-prompts.md`.
+
 ## The plan
-`content/plan.js`: 20 days, each with a title, tenses, a grammar topic, a vocab topic and a game (Tres en raya or La bomba, alternating). The home screen shows today's 4 activities; each one opens with the day's settings (your saved difficulty is kept). When all 4 are done, a button starts the next day. After day 20 it loops (ronda 2). Ajustes can move the day back or forward.
+`content/plan.js`: 20 days, each with a title, tenses, a grammar topic, a vocab topic and a game (Tres en raya or La bomba, alternating). The home screen shows today's 5 activities: Tarjetas, Rellena, Empareja (odd days) or ¿Qué es? (even days), the day's game, and Habla. Each one opens with the day's settings (your saved difficulty is kept). When all 5 are done, a button starts the next day. After day 20 it loops (ronda 2). Ajustes can move the day back or forward.
 
 ## Saving and devices
 Progress is saved in the browser (`localStorage`, key `vamos.v1`). Ajustes → "Pasar progreso": "Copiar mi código" makes a compressed code (about 2–5 KB); "Pegar un código" on the other device replaces its progress. No accounts and no server. Later, if wanted: name + PIN sync through Firebase, as in Fabled Foes.
 
 ## Coming next
-Stage 3: Habla (speaking with the microphone, es-ES speech recognition, prompts read aloud) and ¿Qué es? (name the picture, with image prompts for Aidan to generate). Stage 4: phone polish, sounds, publishing checks. Stage 5: extra games (see `plan.md`).
+Stage 3 is built (v0.4.0); the pictures for ¿Qué es? are still emoji until Aidan generates them. Stage 4: phone polish, sounds, publishing checks. Stage 5: extra games (see `plan.md`).
