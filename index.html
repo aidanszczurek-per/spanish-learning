@@ -93,6 +93,16 @@ button{font:inherit;cursor:pointer;color:inherit}
 .shake{animation:shake .45s}
 @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .bq{text-align:center;font-size:18px;margin-top:8px}.bq .yt{font-weight:800;font-size:15px;color:var(--muted);margin-bottom:2px}
+/* La bomba, Círculo view: seats round an ellipse (--sx/--sy = sin/cos of the seat angle), bomb thrown between them */
+.ring{position:relative;flex:1;min-height:170px;width:100%;max-width:620px;margin:0 auto}
+.ring::before{content:'';position:absolute;inset:40px 46px;border:3px dashed rgba(120,90,40,.2);border-radius:50%}
+.seats{position:absolute;inset:0}
+.ring .pl{position:absolute;left:calc(50% + (50% - 46px) * var(--sx));top:calc(50% + (50% - 40px) * var(--sy));transform:translate(-50%,-50%);padding:4px 6px;min-width:74px;z-index:1}
+.ring .pl .av .face{width:32px;height:32px}
+.ring .pl.hold{transform:translate(-50%,-50%) scale(1.08)}
+.bpos{position:absolute;left:calc(50% + (50% - 46px) * var(--sx,0));top:calc(50% + (50% - 40px) * var(--sy,0));width:0;height:0;display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none}
+.ring .bomb{font-size:clamp(40px,8dvh,70px)}
+.ring-v .bq{margin-top:0;flex:none}.ring-v .msg{flex:none}
 /* tarjetas */
 .fcard{background:var(--paper);border-radius:20px;padding:14px;box-shadow:0 6px 18px rgba(80,60,20,.16);text-align:center;flex:none}
 .fcard.flip{animation:flip .35s ease-out}
@@ -174,7 +184,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-12-01 · v0.3.4';
+const BUILD = '2026-12-01 · v0.3.6';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -214,7 +224,7 @@ const BOTNAMES = [
   { n: 'Brian', w: 3, f: { bg: '#e6f5e1', skin: '#eac2a3', top: 'long', len: 32, hair: '#8a6a4a', shirt: '#5a2a3c', stripesThin: 1, goatee: '#6b5038', tache: '#6b5038', big: 1 } },
   { n: 'Jim', w: 3, f: { bg: '#e8ecff', skin: '#efc3aa', hair: '#c9c6c2', top: 'short', shirt: '#1d2a4d', coat: '#6f8fb5' } },
   { n: 'Stephan', w: 1, f: { bg: '#f3eadf', skin: '#e9bf9f', hair: '#4a3324', top: 'short', shirt: '#b08d62', coat: '#9a7a50', beard: '#4a3324', tache: '#3b281b' } },
-  { n: 'Havana', w: 1, f: { bg: '#fde3d4', skin: '#b97a50', hair: '#2b1a12', top: 'curly', len: 1, shirt: '#7b3fa0' } }
+  { n: 'Havana', w: 1, f: { bg: '#e2f0f7', skin: '#f5d9c6', hair: '#b8955c', top: 'short', shirt: '#2f5d7c' } }
 ].map(p => ({ ...p, e: FACE(p.f) }));
 const ME = { n: 'Tú', e: FACE({ bg: '#e3f1ff', skin: '#f6d2bb', hair: '#d8662a', top: 'short', shirt: '#8d96a0', freckles: 1, beard: '#d8662a', stubble: 1 }) };
 // n classmates, priority ones more likely; no one twice.
@@ -445,7 +455,7 @@ function home() {
 /* ===== setup screens ===== */
 function defaults(k) {
   return {
-    tenses: ['pres', 'pret'], verbs: 'all', diff: 'normal', bots: 2, n: 8,
+    tenses: ['pres', 'pret'], verbs: 'all', diff: 'normal', bots: 2, n: 8, view: 'row',
     topic: k === 'empareja' ? VOCAB_TOPICS[0].id : GRAMMAR_TOPICS[0].id,
     mode: coarse ? 'pick' : 'type', emode: 'en'
   };
@@ -455,13 +465,14 @@ const F = {
   verbs: { l: 'Verbos', opts: () => [['all', 'Todos'], ['reg', 'Regulares'], ['irr', 'Irregulares'], ['weak', 'Mis débiles']] },
   diff: { l: 'Dificultad del bot', opts: () => Object.entries(C.BOTS).map(([k, b]) => [k, `${b.name} <small>acierta ~${Math.round(b.acc * 100)}%</small>`]) },
   bots: { l: 'Rivales', opts: () => [[1, '1 bot'], [2, '2 bots'], [3, '3 bots']] },
+  view: { l: 'Vista', opts: () => [['row', '➖ Fila'], ['ring', '⭕ Círculo']] },
   n: { l: 'Tarjetas por sesión', opts: () => [[6, '6'], [8, '8'], [12, '12'], [16, '16']] },
   gtopic: { l: 'Tema', key: 'topic', col: 1, opts: () => GRAMMAR_TOPICS.map(t => [t.id, `${esc(t.name)} <small>${esc(t.sub)}</small>`]).concat([['mix', 'Mezcla de todo <small>todos los temas</small>']]) },
   vtopic: { l: 'Tema', key: 'topic', col: 1, opts: () => VOCAB_TOPICS.map(t => [t.id, `${t.e} ${esc(t.name)}`]) },
   mode: { l: 'Responder', opts: () => [['type', '⌨️ Escribir'], ['pick', '👆 Elegir']] },
   emode: { l: 'Emparejar con', opts: () => [['en', '🇬🇧 Inglés'], ['pic', '🖼️ Dibujos']] }
 };
-const FIELDS = { tarjetas: ['tenses', 'verbs', 'n'], tres: ['tenses', 'verbs', 'diff'], bomba: ['tenses', 'verbs', 'diff', 'bots'], rellena: ['gtopic', 'mode'], empareja: ['vtopic', 'emode'] };
+const FIELDS = { tarjetas: ['tenses', 'verbs', 'n'], tres: ['tenses', 'verbs', 'diff'], bomba: ['tenses', 'verbs', 'diff', 'bots', 'view'], rellena: ['gtopic', 'mode'], empareja: ['vtopic', 'emode'] };
 const INTRO = {
   tarjetas: 'Cada verbo sale en 3 formas (1 de 3, 2 de 3…), mezcladas con los otros verbos. Lo que fallas vuelve antes.',
   tres: 'Elige casilla y conjuga para ganarla. Si fallas, el bot puede robártela (y al revés).',
@@ -745,14 +756,31 @@ function playBomba(o) {
   const B = C.BOTS[o.diff];
   const P = [{ ...ME, me: 1, lives: 3 }, ...pickBots(o.bots).map(b => ({ n: b.n, e: b.e, lives: 3 }))];
   const G = { h: 0, q: null, live: false, tok: 0 };
-  screen('💣 La bomba', `<div class="players" id="pl"></div><div class="bombzone"><div class="bomb" id="bomb">💣</div><div class="bq" id="bq"></div><div id="msg" class="msg"></div></div>
-    <div class="panel">${ansBox('Conjuga y pasa la bomba…')}</div>`, { cls: 'g-bomba' });
+  const ring = o.view === 'ring';
+  const top = ring ? `<div class="ring" id="ring"><div class="seats" id="pl"></div><div class="bpos" id="bpos"><div class="bomb" id="bomb">💣</div></div></div><div class="bq" id="bq"></div><div id="msg" class="msg"></div>`
+    : `<div class="players" id="pl"></div><div class="bombzone"><div class="bomb" id="bomb">💣</div><div class="bq" id="bq"></div><div id="msg" class="msg"></div></div>`;
+  screen('💣 La bomba', `${top}<div class="panel">${ansBox('Conjuga y pasa la bomba…')}</div>`, { cls: 'g-bomba' + (ring ? ' ring-v' : '') });
   const inp = wireAns(submit);
   const say = h => { $('#msg').innerHTML = h; };
   const alive = () => P.map((p, i) => p.lives > 0 ? i : -1).filter(i => i >= 0);
   const nextAlive = i => { for (let k = 1; k <= P.length; k++) { const j = (i + k) % P.length; if (P[j].lives > 0) return j; } return i; };
+  // Círculo: seat i sits at angle i/n of a turn, "Tú" at the bottom, the next player to the left (clockwise)
+  const seat = i => { const a = 2 * Math.PI * i / P.length; return [-Math.sin(a), Math.cos(a)]; };
   function drawP() {
-    $('#pl').innerHTML = P.map((p, i) => `<div class="pl ${i === G.h && G.live ? 'hold' : ''} ${p.lives <= 0 ? 'out' : ''}"><div class="av">${p.e}</div><div class="nm">${esc(p.n)}</div><div class="lv">${'❤️'.repeat(Math.max(p.lives, 0))}${'🖤'.repeat(3 - Math.max(p.lives, 0))}</div>${i === G.h && G.live ? '<div class="hb">💣</div>' : ''}</div>`).join('');
+    $('#pl').innerHTML = P.map((p, i) => { const [x, y] = seat(i);
+      return `<div class="pl ${i === G.h && G.live ? 'hold' : ''} ${p.lives <= 0 ? 'out' : ''}"${ring ? ` style="--sx:${x.toFixed(3)};--sy:${y.toFixed(3)}"` : ''}><div class="av">${p.e}</div><div class="nm">${esc(p.n)}</div><div class="lv">${'❤️'.repeat(Math.max(p.lives, 0))}${'🖤'.repeat(3 - Math.max(p.lives, 0))}</div>${i === G.h && G.live && !ring ? '<div class="hb">💣</div>' : ''}</div>`; }).join('');
+  }
+  // Círculo: the bomb sits just inside the holder's seat; on a pass it is thrown there in an arc
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  function moveBomb(i, from) {
+    const b = $('#bpos'); if (!b) return;
+    const r0 = b.getBoundingClientRect(), [x, y] = seat(i);
+    b.style.setProperty('--sx', (x * .38).toFixed(3)); b.style.setProperty('--sy', (y * .38).toFixed(3));
+    if (from == null || from === i || RM.matches || (TEST && !Q.has('anim')) || !b.animate) return;
+    const r1 = b.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
+    const lift = 40 + Math.hypot(dx, dy) * .25;
+    b.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx / 2}px,${dy / 2 - lift}px) rotate(180deg) scale(.8)`, offset: .5 }, { transform: 'none' }],
+      { duration: 520, easing: 'ease-in-out' });
   }
   function round(start) {
     G.h = P[start].lives > 0 ? start : nextAlive(start);
@@ -762,8 +790,8 @@ function playBomba(o) {
     give(G.h);
   }
   function give(i) {
-    G.h = i; G.q = makePrompt(o); const tok = ++G.tok, p = P[i];
-    drawP();
+    const from = G.h; G.h = i; G.q = makePrompt(o); const tok = ++G.tok, p = P[i];
+    drawP(); if (ring) moveBomb(i, from);
     $('#bq').innerHTML = `<div class="yt">${p.me ? '💣 ¡Tienes la bomba!' : `Le toca a ${esc(p.n)}…`}</div>${bigQ(G.q)}`;
     helpQ(p.me ? G.q : null);
     $('#bomb').className = 'bomb' + (p.me ? ' mine' : '');

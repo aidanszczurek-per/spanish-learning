@@ -86,8 +86,8 @@ def play_tres(pg, shoot=None):
     return modal(pg)
 
 
-def play_bomba(pg, shoot=None):
-    pg.evaluate("APP.launch('bomba', {tenses:['pres'], verbs:'all', diff:'hard', bots:2})")
+def play_bomba(pg, shoot=None, view='row', bots=2):
+    pg.evaluate(f"APP.launch('bomba', {{tenses:['pres'], verbs:'all', diff:'hard', bots:{bots}, view:'{view}'}})")
     shot_done = False
     t0 = time.time()
     while time.time() - t0 < 90:
@@ -185,6 +185,17 @@ def main():
             play_help(pg, name, fails)
             if not play_tres(pg, (lambda: shot(pg, f'{name}-tres.png'))): fails.append(f'{name}: tres did not finish')
             if not play_bomba(pg, (lambda: shot(pg, 'phone-bomba.png')) if name == 'phone' else None): fails.append(f'{name}: bomba did not finish')
+            if not play_bomba(pg, (lambda: shot(pg, f'{name}-bomba-ring.png')), 'ring', 3): fails.append(f'{name}: bomba (círculo) did not finish')
+            if pg.locator('.ring .pl').count() != 4: fails.append(f'{name}: círculo does not show 4 seats')
+            if name == 'phone': pg.evaluate("APP.setup('bomba')"); shot(pg, 'phone-bomba-setup.png')
+            if name == 'desk':  # the thrown bomb: with &anim the pass is animated even in test mode
+                pg.goto(f'http://127.0.0.1:{PORT}/index.html?test&anim&seed=3&fuse=60000')
+                pg.wait_for_selector('.plan')
+                pg.evaluate("APP.launch('bomba', {tenses:['pres'], verbs:'all', diff:'hard', bots:2, view:'ring'})")
+                pg.wait_for_selector('#bq .bigq')
+                type_answer(pg, pg.evaluate(SOLVE_BIG))
+                if pg.evaluate("document.querySelector('#bpos').getAnimations().length") < 1: fails.append('desk: bomb was not thrown')
+                pg.evaluate("APP.home()")
             if not play_rellena(pg, 'pick' if name == 'phone' else 'type'): fails.append(f'{name}: rellena did not finish')
             if name == 'phone':
                 pg.evaluate("APP.launch('rellena', {topic:'subj-deseos', mode:'pick'})")
