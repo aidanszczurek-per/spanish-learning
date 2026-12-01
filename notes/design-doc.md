@@ -27,7 +27,7 @@ Built, not hand-written: each verb has 3 complements (`ex`), each tense 3 frames
 | Fácil | ~50% | 2.6–5.2 s | picks well 25% of the time |
 | Normal | ~75% | 1.8–3.6 s | 65% |
 | Difícil | ~90% | 1.1–2.3 s | 95% (win, block, centre, corner) |
-A bot's wrong answer is a believable mistake: the regular form of an irregular verb ("poní"), the wrong person, a nearby tense, or a missing accent. Names are Basque (Iker, Maite, Xabi, Ane, Unai, Nerea).
+A bot's wrong answer is a believable mistake: the regular form of an irregular verb ("poní"), the wrong person, a nearby tense, or a missing accent. Bots are Aidan's Lacunza classmates, each with a drawn SVG face (`FACE` + `BOTNAMES` in index.html): Jessica, Maieta, Hanna, Brian and Jim come up 3x as often as Stephan and Havana (`pickBots`, no repeats). The player's face is `ME` (ginger).
 
 ## Games
 **Tarjetas (flashcards).** A session of 6–16 verbs, 3 forms each, played mixed: one form of every verb (shuffled), then the second forms, then the third, never the same verb twice in a row. The card shows "1 de 3" next to the dots for that verb. Type the form, or "No lo sé · ver" to see it and mark yourself. After each answer (right, wrong or "No lo sé") the card shows 3 example sentences with the asked form in bold and natural English below; "📋 Ver la tabla" swaps to the whole tense table (the choice stays for the session). Forms due for review (missed before) come first. Options: tenses, verbs (all, regular, irregular, my weak ones), number of cards.

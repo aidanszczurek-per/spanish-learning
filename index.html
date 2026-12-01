@@ -79,6 +79,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 /* bomba */
 .players{display:flex;justify-content:center;gap:8px;flex:none;flex-wrap:wrap}
 .pl{position:relative;background:var(--paper);border-radius:14px;padding:6px 10px;text-align:center;min-width:76px;box-shadow:0 2px 6px rgba(80,60,20,.12);transition:transform .2s}
+.face{width:1.25em;height:1.25em;border-radius:50%;vertical-align:-.3em;display:inline-block}.pl .av .face{width:36px;height:36px;vertical-align:0}
 .pl .av{font-size:26px}.pl .nm{font-weight:700;font-size:13px}.pl .lv{font-size:11px;letter-spacing:-1px}
 .pl.hold{outline:3px solid var(--red);transform:translateY(-3px)}
 .pl.out{opacity:.35;filter:grayscale(1)}
@@ -173,7 +174,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-11-30 · v0.3.3';
+const BUILD = '2026-12-01 · v0.3.4';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -184,7 +185,40 @@ const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => 
 const app = $('#app');
 const coarse = matchMedia('(pointer:coarse)').matches;
 const VMAP = Object.fromEntries(VERBS.map(v => [v.inf, v]));
-const BOTNAMES = [{ n: 'Iker', e: '🧔' }, { n: 'Maite', e: '👩' }, { n: 'Xabi', e: '👨‍🦱' }, { n: 'Ane', e: '👧' }, { n: 'Unai', e: '🧑' }, { n: 'Nerea', e: '👩‍🦰' }];
+// Classmates from Lacunza: small drawn faces (SVG). w = how often they come up (priority 3, others 1).
+const FACE = f => {
+  const S = f.skin, H = f.hair, L = `<path d="M12 17Q11 8 20 8Q29 8 28 17Q26 12 20 12Q14 12 12 17Z" fill="${H}"/>`;
+  const hairTop = { short: L, long: L, curly: `<g fill="${H}"><circle cx="13" cy="13" r="4"/><circle cx="17" cy="9.5" r="4"/><circle cx="23" cy="9.5" r="4"/><circle cx="27" cy="13" r="4"/><circle cx="20" cy="8.5" r="3.5"/></g>`,
+    old: `<g fill="${H}"><path d="M11.5 20Q10 10 16 9Q14 13 13.5 20Z"/><path d="M28.5 20Q30 10 24 9Q26 13 26.5 20Z"/><path d="M15 10Q20 5 25 10Q20 8 15 10Z"/></g>`, none: '' }[f.top];
+  const back = f.top === 'long' ? `<path d="M10.5 19Q10 7 20 7Q30 7 29.5 19L${f.len || 31} 32L${40 - (f.len || 31)} 32Z" fill="${H}"/>` : f.top === 'curly' && f.len ? `<path d="M11 15L9 30L31 30L29 15Z" fill="${H}"/>` : '';
+  const big = f.big ? 2 : 0;
+  let body = `<path d="M${4 - big} 41Q${5 - big} 30 20 30Q${35 + big} 30 ${36 + big} 41Z" fill="${f.shirt}"/>`;
+  if (f.tee) body += `<path d="M15 31L20 37L25 31Z" fill="#fff"/><g stroke="#1a1a1a" stroke-width="1.1"><path d="M16 32.2H24M17.2 34H22.8M18.4 35.8H21.6"/></g>`;
+  if (f.stripes) body += `<g stroke="#fff" stroke-width="1.3"><path d="M7 34H33M5.5 37H34.5M5 40H35"/></g>`;
+  if (f.stripesThin) body += `<g stroke="#8a4a60" stroke-width=".7"><path d="M6 34H34M4.5 37H35.5M3.5 40H36.5"/></g>`;
+  if (f.coat) body += `<path d="M14 31L20 40L26 31L29 32L23 41H17L11 32Z" fill="${f.coat}"/><path d="M17 31L20 37L23 31Z" fill="#fff"/>`;
+  let x = '';
+  if (f.freckles) x += `<g fill="#d9824b"><circle cx="15.5" cy="21" r=".55"/><circle cx="17" cy="21.8" r=".55"/><circle cx="23" cy="21.8" r=".55"/><circle cx="24.5" cy="21" r=".55"/></g>`;
+  if (f.beard) x += `<path d="M12.3 20Q12.5 28.5 20 29Q27.5 28.5 27.7 20Q26 26 20 26.5Q14 26 12.3 20Z" fill="${f.beard}" opacity="${f.stubble ? .45 : 1}"/>`;
+  if (f.goatee) x += `<path d="M16.5 25.5Q20 31 23.5 25.5Q20 27.3 16.5 25.5Z" fill="${f.goatee}"/>`;
+  if (f.tache) x += `<path d="M15.5 23.6Q20 20.6 24.5 23.6Q20 22.6 15.5 23.6Z" fill="${f.tache}" stroke="${f.tache}" stroke-width="1"/>`;
+  if (f.shades) x += `<g fill="#2c4a3c"><rect x="13" y="9" width="6" height="3.2" rx="1.4"/><rect x="21" y="9" width="6" height="3.2" rx="1.4"/><rect x="18.5" y="9.8" width="3" height=".9"/></g>`;
+  if (f.hat) x += `<path d="M11.5 15Q12 6.5 20 6.5Q28 6.5 28.5 15Z" fill="${f.hat}"/><path d="M20 13.5H33Q32 15.5 28 15.5H20Z" fill="${f.hat}" opacity=".85"/>`;
+  return `<svg class="face" viewBox="0 0 40 40" aria-hidden="true" style="background:${f.bg}">${back}${body}<rect x="17" y="24" width="6" height="7" fill="${S}"/><ellipse cx="20" cy="18.5" rx="8" ry="9.5" fill="${S}"/>${hairTop}`
+    + `<circle cx="16.8" cy="18" r="1.1" fill="#2a1f1a"/><circle cx="23.2" cy="18" r="1.1" fill="#2a1f1a"/><path d="M16.8 23.3Q20 26.2 23.2 23.3" stroke="#7a3b2e" stroke-width="1.1" fill="none" stroke-linecap="round"/>${x}</svg>`;
+};
+const BOTNAMES = [
+  { n: 'Jessica', w: 3, f: { bg: '#ffe0ec', skin: '#c98d62', hair: '#3a2418', top: 'long', len: 32, shirt: '#1f5640' } },
+  { n: 'Maieta', w: 3, f: { bg: '#fff1c9', skin: '#6e4329', hair: '#6e4329', top: 'none', shirt: '#7a6a4c', tee: 1, shades: 1 } },
+  { n: 'Hanna', w: 3, f: { bg: '#dff3ff', skin: '#f3d2b8', hair: '#c9a56a', top: 'long', len: 33, shirt: '#1a1a1a', stripes: 1 } },
+  { n: 'Brian', w: 3, f: { bg: '#e6f5e1', skin: '#eac2a3', top: 'long', len: 32, hair: '#8a6a4a', shirt: '#5a2a3c', stripesThin: 1, goatee: '#6b5038', tache: '#6b5038', big: 1 } },
+  { n: 'Jim', w: 3, f: { bg: '#e8ecff', skin: '#efc3aa', hair: '#c9c6c2', top: 'short', shirt: '#1d2a4d', coat: '#6f8fb5' } },
+  { n: 'Stephan', w: 1, f: { bg: '#f3eadf', skin: '#e9bf9f', hair: '#4a3324', top: 'short', shirt: '#b08d62', coat: '#9a7a50', beard: '#4a3324', tache: '#3b281b' } },
+  { n: 'Havana', w: 1, f: { bg: '#fde3d4', skin: '#b97a50', hair: '#2b1a12', top: 'curly', len: 1, shirt: '#7b3fa0' } }
+].map(p => ({ ...p, e: FACE(p.f) }));
+const ME = { n: 'Tú', e: FACE({ bg: '#e3f1ff', skin: '#f6d2bb', hair: '#d8662a', top: 'short', shirt: '#8d96a0', freckles: 1, beard: '#d8662a', stubble: 1 }) };
+// n classmates, priority ones more likely; no one twice.
+const pickBots = n => { const pool = BOTNAMES.slice(), out = []; while (out.length < n && pool.length) { let r = rnd() * pool.reduce((s, p) => s + p.w, 0), i = 0; while ((r -= pool[i].w) > 0) i++; out.push(pool.splice(i, 1)[0]); } return out; };
 
 /* timers: every screen change clears them (see go) */
 let TM = [];
@@ -602,11 +636,11 @@ function repaso(q, done) {
 /* ===== Tres en raya (noughts and crosses with steals) ===== */
 const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 function playTres(o) {
-  const B = C.BOTS[o.diff], bot = pick(BOTNAMES);
+  const B = C.BOTS[o.diff], bot = pickBots(1)[0];
   const G = { cells: Array.from({ length: 9 }, () => ({ q: makePrompt(o), own: '' })), state: 'wait', sel: -1, hl: -1, win: null };
   const meFirst = S.tresNext !== 'bot';
   S.tresNext = meFirst ? 'bot' : 'me'; save();
-  screen('⭕ Tres en raya', `<div class="vs"><span class="me">✕ 🙂</span><span class="vsx">contra</span><span class="bo">◯ ${bot.e} ${bot.n} · ${B.name}</span></div>
+  screen('⭕ Tres en raya', `<div class="vs"><span class="me">✕ ${ME.e}</span><span class="vsx">contra</span><span class="bo">◯ ${bot.e} ${bot.n} · ${B.name}</span></div>
     <div class="board" id="board"></div><div style="flex:1"></div>
     <div class="panel"><div id="msg" class="msg"></div><div id="qq" class="qline"></div>${ansBox()}</div>`, { cls: 'g-tres' });
   const inp = wireAns(submit);
@@ -709,7 +743,7 @@ function playTres(o) {
 /* ===== La bomba (pass the bomb) ===== */
 function playBomba(o) {
   const B = C.BOTS[o.diff];
-  const P = [{ n: 'Tú', e: '🙂', me: 1, lives: 3 }, ...shuffle(BOTNAMES).slice(0, o.bots).map(b => ({ n: b.n, e: b.e, lives: 3 }))];
+  const P = [{ ...ME, me: 1, lives: 3 }, ...pickBots(o.bots).map(b => ({ n: b.n, e: b.e, lives: 3 }))];
   const G = { h: 0, q: null, live: false, tok: 0 };
   screen('💣 La bomba', `<div class="players" id="pl"></div><div class="bombzone"><div class="bomb" id="bomb">💣</div><div class="bq" id="bq"></div><div id="msg" class="msg"></div></div>
     <div class="panel">${ansBox('Conjuga y pasa la bomba…')}</div>`, { cls: 'g-bomba' });
