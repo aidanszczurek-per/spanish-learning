@@ -104,6 +104,10 @@ button{font:inherit;cursor:pointer;color:inherit}
 .seats{position:absolute;inset:0}
 .ring .pl{position:absolute;left:calc(50% + (50% - var(--hw)) * var(--sx));top:calc(50% + (50% - var(--hh)) * var(--sy));transform:translate(-50%,-50%);padding:4px 6px;width:calc(var(--fs) + 30px);min-width:0;z-index:1}
 .ring .pl .av .face{width:var(--fs);height:var(--fs)}
+/* 5+ players: smaller faces so everyone fits without scrolling */
+.crowd .ring{--fs:min(62px,6.5dvh,13vw)}.crowd2 .ring{--fs:min(50px,5.5dvh,11vw)}
+.crowd .pl .nm{font-size:13px}.crowd .pl .lv{font-size:11px}.crowd .players{gap:6px}.crowd .pl{min-width:0;padding:4px 6px}
+.crowd .players .pl .av .face{width:min(54px,6dvh,12vw);height:min(54px,6dvh,12vw)}
 .ring .pl.hold{transform:translate(-50%,-50%) scale(1.08)}
 .bpos{position:absolute;left:calc(50% + (50% - var(--hw)) * var(--sx,0));top:calc(50% + (50% - var(--hh)) * var(--sy,0));width:0;height:0;display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none}
 .ring .bomb{font-size:clamp(40px,8dvh,70px)}
@@ -212,7 +216,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-12-01 · v0.4.2';
+const BUILD = '2026-12-01 · v0.4.4';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -221,7 +225,6 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app');
-const coarse = matchMedia('(pointer:coarse)').matches;
 const VMAP = Object.fromEntries(VERBS.map(v => [v.inf, v]));
 // Classmates from Lacunza: small drawn faces (SVG). w = how often they come up (priority 3, others 1).
 const FACE = f => {
@@ -260,7 +263,7 @@ const BOTNAMES = [
   { n: 'Havana', w: 1, f: { bg: '#e2f0f7', skin: '#f5d9c6', hair: '#b8955c', top: 'short', shirt: '#2f5d7c' } }
 ].map(p => ({ ...p, e: FACE(p.f) }));
 // Aidan: the default player. Everyone in CAST can be "you" (S.me, picked on the home screen); the rest are the bots.
-const CAST = [{ n: 'Aidan', w: 3, e: FACE({ bg: '#e3f1ff', skin: '#f6d2bb', hair: '#d0612a', top: 'short', shirt: '#2f4f6f', collar: '#f4f6f8', brows: '#e8cf9e', shine: 1 }) }, ...BOTNAMES]
+const CAST = [{ n: 'Aidan', w: 3, e: FACE({ bg: '#e3f1ff', skin: '#f6d2bb', hair: '#d0612a', top: 'short', shirt: '#2f4f6f', collar: '#f4f6f8', shine: 1 }) }, ...BOTNAMES]
   .map(p => ({ ...p, id: p.n.toLowerCase() }));
 const meC = () => CAST.find(c => c.id === S.me) || CAST[0];
 const me = () => ({ n: 'Tú', e: meC().e });
@@ -497,14 +500,14 @@ function defaults(k) {
   return {
     tenses: ['pres', 'pret'], verbs: 'all', diff: 'normal', bots: 2, n: 8, view: 'row',
     topic: ['empareja', 'habla', 'quees'].includes(k) ? VOCAB_TOPICS[0].id : GRAMMAR_TOPICS[0].id,
-    mode: coarse ? 'pick' : 'type', emode: 'en'
+    mode: 'pick', emode: 'en'
   };
 }
 const F = {
   tenses: { l: 'Tiempos', multi: 1, opts: () => C.TENSES.map(t => [t, C.T_SHORT[t]]) },
   verbs: { l: 'Verbos', opts: () => [['all', 'Todos'], ['reg', 'Regulares'], ['irr', 'Irregulares'], ['weak', 'Mis débiles']] },
   diff: { l: 'Dificultad del bot', opts: () => Object.entries(C.BOTS).map(([k, b]) => [k, `${b.name} <small>acierta ~${Math.round(b.acc * 100)}%</small>`]) },
-  bots: { l: 'Rivales', opts: () => [[1, '1 bot'], [2, '2 bots'], [3, '3 bots']] },
+  bots: { l: 'Rivales', opts: () => Array.from({ length: CAST.length - 1 }, (_, i) => [i + 1, i + 2 === CAST.length ? `${i + 1} <small>todos</small>` : String(i + 1)]) },
   view: { l: 'Vista', opts: () => [['row', '➖ Fila'], ['ring', '⭕ Círculo']] },
   n: { l: 'Tarjetas por sesión', opts: () => [[6, '6'], [8, '8'], [12, '12'], [16, '16']] },
   gtopic: { l: 'Tema', key: 'topic', col: 1, opts: () => GRAMMAR_TOPICS.map(t => [t.id, `${esc(t.name)} <small>${esc(t.sub)}</small>`]).concat([['mix', 'Mezcla de todo <small>todos los temas</small>']]) },
@@ -802,7 +805,7 @@ function playBomba(o) {
   const ring = o.view === 'ring';
   const top = ring ? `<div class="ring" id="ring"><div class="seats" id="pl"></div><div class="bpos" id="bpos"><div class="bomb" id="bomb">💣</div></div></div><div class="bq" id="bq"></div><div id="msg" class="msg"></div>`
     : `<div class="players" id="pl"></div><div class="bombzone"><div class="bomb" id="bomb">💣</div><div class="bq" id="bq"></div><div id="msg" class="msg"></div></div>`;
-  screen('💣 La bomba', `${top}<div class="panel">${ansBox('Conjuga y pasa la bomba…')}</div>`, { cls: 'g-bomba' + (ring ? ' ring-v' : '') });
+  screen('💣 La bomba', `${top}<div class="panel">${ansBox('Conjuga y pasa la bomba…')}</div>`, { cls: 'g-bomba' + (ring ? ' ring-v' : '') + (P.length > 4 ? ' crowd' : '') + (P.length > 6 ? ' crowd2' : '') });
   const inp = wireAns(submit);
   const say = h => { $('#msg').innerHTML = h; };
   const alive = () => P.map((p, i) => p.lives > 0 ? i : -1).filter(i => i >= 0);

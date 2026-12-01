@@ -213,6 +213,11 @@ def main():
             if not play_bomba(pg, (lambda: shot(pg, 'phone-bomba.png')) if name == 'phone' else None): fails.append(f'{name}: bomba did not finish')
             if not play_bomba(pg, (lambda: shot(pg, f'{name}-bomba-ring.png')), 'ring', 3): fails.append(f'{name}: bomba (círculo) did not finish')
             if pg.locator('.ring .pl').count() != 4: fails.append(f'{name}: círculo does not show 4 seats')
+            for v in ('ring', 'row'):  # everyone: 7 bots, faces shrink so it still fits
+                pg.evaluate(f"APP.launch('bomba', {{tenses:['pres'], verbs:'all', diff:'hard', bots:7, view:'{v}'}})")
+                if pg.locator('#pl .pl').count() != 8: fails.append(f'{name}: bomba {v} with 7 bots does not show 8 players')
+                if not fits(pg): fails.append(f'{name}: bomba {v} with 7 bots scrolls')
+                shot(pg, f'{name}-bomba-{v}-8.png')
             if name == 'phone': pg.evaluate("APP.setup('bomba')"); shot(pg, 'phone-bomba-setup.png')
             if name == 'desk':  # the thrown bomb: with &anim the pass is animated even in test mode
                 pg.goto(f'http://127.0.0.1:{PORT}/index.html?test&anim&seed=3&fuse=60000')
