@@ -18,7 +18,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 .top h1 small{font-weight:500;opacity:.75;font-size:13px;margin-left:4px}
 .ib{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;min-width:38px;height:38px;font-size:18px}
 .main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10px;overflow:auto}
-.sp{margin-top:auto}.main>:last-child{margin-bottom:auto} /* free space split: half between blocks, half below, so the answer panel sits nearer the question */
+.main::before,.main::after,.sp{content:"";flex:0 0 0;min-height:0;pointer-events:none}
+.main::before{flex-grow:1;margin-bottom:-10px}.sp{flex-grow:1}.main::after{flex-grow:1.5;margin-top:-10px}
+/* free space split top 1 : between blocks 1 : bottom 1.5, so game content sits about a third down, not hugging the edges */
 .btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;font-size:16px;background:var(--sea);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.18)}
 .btn:active{transform:translateY(1px);box-shadow:none}
 .btn.alt{background:#fff;color:var(--sea);box-shadow:inset 0 0 0 2px var(--sea)}
@@ -230,7 +232,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-12-08 · v0.5.5';
+const BUILD = '2026-12-08 · v0.5.6';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
