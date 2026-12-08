@@ -114,7 +114,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .crowd .pl .nm{font-size:13px}.crowd .pl .lv{font-size:11px}.crowd .players{gap:6px}.crowd .pl{min-width:0;padding:4px 6px}
 .crowd .players .pl .av .face{width:min(54px,6dvh,12vw);height:min(54px,6dvh,12vw)}
 .ring .pl.hold{transform:translate(-50%,-50%) scale(1.08)}
-.bpos{position:absolute;left:calc(50% + (50% - var(--hw)) * var(--sx,0));top:calc(50% + (50% - var(--hh)) * var(--sy,0));width:0;height:0;display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none}
+.bpos{position:absolute;--br:calc(clamp(40px,8dvh,70px) / 2);left:calc(50% + (50% - var(--hw)) * var(--sx,0) - (var(--hw) + var(--br) + 12px) * var(--sx,0));top:calc(50% + (50% - var(--hh)) * var(--sy,0) - (var(--hh) + var(--br) + 12px) * var(--sy,0));width:0;height:0;display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none}
 .ring .bomb{font-size:clamp(40px,8dvh,70px)}
 .ring-v .bq{margin-top:0;flex:none}.ring-v .msg{flex:none}
 /* tarjetas */
@@ -217,11 +217,12 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script src="content/grammar.js"></script>
 <script src="content/vocab.js"></script>
 <script src="content/speak.js"></script>
+<script src="content/pasado.js"></script>
 <script src="content/plan.js"></script>
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-12-08 · v0.4.6';
+const BUILD = '2026-12-08 · v0.5.2';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -340,7 +341,8 @@ const GAMES = {
   rellena: { n: 'Rellena', e: '✏️', d: 'Fichas con huecos' },
   empareja: { n: 'Empareja', e: '🧩', d: 'Vocabulario por temas' },
   habla: { n: 'Habla', e: '🎙️', d: 'Contesta en voz alta' },
-  quees: { n: '¿Qué es?', e: '🖼️', d: 'Nombra el dibujo' }
+  quees: { n: '¿Qué es?', e: '🖼️', d: 'Nombra el dibujo' },
+  pasado: { n: 'Indefinido o imperfecto', e: '⏳', d: 'Elige el pasado natural' }
 };
 const gName = id => id === 'mix' ? 'Mezcla de todo' : (GRAMMAR_TOPICS.find(t => t.id === id) || {}).name || id;
 const vName = id => (VOCAB_TOPICS.find(t => t.id === id) || {}).name || id;
@@ -541,7 +543,7 @@ const F = {
   qmode: { l: 'Responder', key: 'mode', opts: () => [['type', SR ? '⌨️ Escribir o 🎙️ decir' : '⌨️ Escribir'], ['pick', '👆 Elegir']] },
   emode: { l: 'Emparejar con', opts: () => [['en', '🇬🇧 Inglés'], ['pic', '🖼️ Dibujos']] }
 };
-const FIELDS = { tarjetas: ['tenses', 'verbs', 'n'], tres: ['tenses', 'verbs', 'diff'], bomba: ['tenses', 'verbs', 'diff', 'bots'], rellena: ['gtopic', 'mode'], empareja: ['vtopic', 'emode'], habla: ['vtopic'], quees: ['vtopic', 'qmode'] };
+const FIELDS = { tarjetas: ['tenses', 'verbs', 'n'], tres: ['tenses', 'verbs', 'diff'], bomba: ['tenses', 'verbs', 'diff', 'bots'], rellena: ['gtopic', 'mode'], empareja: ['vtopic', 'emode'], habla: ['vtopic'], quees: ['vtopic', 'qmode'], pasado: [] };
 const INTRO = {
   tarjetas: 'Cada verbo sale en 3 formas (1 de 3, 2 de 3…), mezcladas con los otros verbos. Lo que fallas vuelve antes.',
   tres: 'Elige casilla y conjuga para ganarla. Si fallas, el bot puede robártela (y al revés).',
@@ -549,6 +551,7 @@ const INTRO = {
   rellena: '10 frases con hueco. Después de cada una, verás por qué.',
   empareja: 'Toca una palabra y luego su pareja. Cada error suma 3 segundos.',
   habla: '5 preguntas en voz alta. Contesta hablando (🎙️) o escribiendo: la app busca las palabras y estructuras clave y te enseña ejemplos.',
+  pasado: '10 frases con un verbo en pasado: ¿indefinido o imperfecto? Elige el más natural. Después verás la traducción y el porqué. Lo que fallas vuelve antes.',
   quees: '10 dibujos del tema: di o escribe qué es (con el artículo, si puedes). En la ciudad, di también si es una ventaja o una desventaja.'
 };
 function setup(k) {
@@ -574,7 +577,7 @@ function setup(k) {
   };
   draw();
 }
-function launch(k, o) { ({ tarjetas: playTarjetas, tres: playTres, bomba: playBomba, rellena: playRellena, empareja: playEmpareja, habla: playHabla, quees: playQuees })[k](o); }
+function launch(k, o) { ({ tarjetas: playTarjetas, tres: playTres, bomba: playBomba, rellena: playRellena, empareja: playEmpareja, habla: playHabla, quees: playQuees, pasado: playPasado })[k](o); }
 
 /* end-of-game window; marks the plan activity done */
 function endModal(k, o, { e, title, lines = [] }) {
@@ -848,7 +851,7 @@ function playBomba(o) {
   function moveBomb(i, from) {
     const b = $('#bpos'); if (!b) return;
     const r0 = b.getBoundingClientRect(), [x, y] = seat(i);
-    b.style.setProperty('--sx', (x * .3).toFixed(3)); b.style.setProperty('--sy', (y * .3).toFixed(3));
+    b.style.setProperty('--sx', x.toFixed(3)); b.style.setProperty('--sy', y.toFixed(3));
     if (from == null || from === i || RM.matches || (TEST && !Q.has('anim')) || !b.animate) return;
     const r1 = b.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
     const lift = 40 + Math.hypot(dx, dy) * .25;
@@ -1172,6 +1175,58 @@ function playQuees(o) {
     snd(pct >= 70 ? 'win' : 'pop');
     endModal('quees', o, { e: pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : '💪', title: `${score} / ${max}`,
       lines: [`Tu mejor nota en este tema: ${best}%`].concat(missed.length ? ['Para repasar:<br>' + missed.slice(0, 6).map(x => `${x.e} <b>${esc(x.es)}</b> · ${esc(x.en)}`).join('<br>')] : []) });
+  }
+  $('#nx').onclick = next;
+  ask();
+}
+
+function playPasado(o) {
+  S.pas = S.pas || {};
+  const rank = x => { const st = S.pas[x.id]; return st ? (st.ok > st.bad ? 2 : 0) : 1; }; // missed first, then new, then mastered
+  const items = shuffle(PASADO).sort((a, b) => rank(a) - rank(b)).slice(0, 10);
+  let i = 0, score = 0, state = 'ask', sel = null;
+  const missed = [], NAME = { ind: 'Indefinido', imp: 'Imperfecto' };
+  screen('⏳ Indefinido o imperfecto', `<div class="prog" id="prog"></div><div class="sheet"><div class="topic">¿Indefinido o imperfecto?</div><div class="sent" id="sent"></div><div class="qen" id="en"></div><div class="why" id="why"></div></div>
+    <div style="flex:1"></div><div class="panel"><div id="msg" class="msg"></div><div class="opts" id="opts"></div><div class="hint" id="hint">Toca una respuesta y otra vez para confirmar</div><button class="btn" id="nx" hidden>Siguiente →</button></div>`);
+  function show(filled, good) {
+    const it = items[i];
+    const gap = filled == null ? '<span class="gap">&nbsp;</span>' : `<span class="gap ${good ? 'g' : 'b'}">${esc(filled)}</span>`;
+    $('#sent').innerHTML = esc(it.s).replace('___', gap) + ` <i>(${esc(it.h)})</i>`;
+    $('#prog').innerHTML = progBar(i, items.length);
+  }
+  function drawOpts() {
+    const a = items[i].a;
+    $('#opts').innerHTML = ['ind', 'imp'].map(k => `<button class="opt ${k === sel ? 'sel' : ''} ${state === 'shown' && k === a ? 'right' : ''} ${state === 'shown' && k === sel && k !== a ? 'wrong' : ''}" data-k="${k}">${NAME[k]}</button>`).join('');
+    $$('#opts .opt').forEach(b => b.onclick = () => {
+      if (state !== 'ask') return;
+      const k = b.dataset.k;
+      if (sel === k) answer(k); else { sel = k; snd('pop'); drawOpts(); }
+    });
+  }
+  function ask() {
+    state = 'ask'; sel = null;
+    show(null); $('#en').textContent = ''; $('#why').textContent = ''; $('#msg').innerHTML = ''; $('#nx').hidden = true; $('#hint').hidden = false;
+    drawOpts();
+  }
+  function answer(k) {
+    const it = items[i], good = k === it.a;
+    const st = S.pas[it.id] || (S.pas[it.id] = { ok: 0, bad: 0 });
+    good ? (st.ok++, score++, snd('ok')) : (st.bad++, snd('bad'), missed.push(it));
+    logAns(); save();
+    state = 'shown';
+    show(it[it.a], good);
+    $('#msg').innerHTML = good ? '<span class="fb ok">¡Correcto!</span>' : `<span class="fb bad">Mejor: ${NAME[it.a]} (${esc(it[it.a])})</span>`;
+    $('#en').textContent = '💬 ' + it.en;
+    $('#why').innerHTML = '💡 ' + esc(it.w);
+    $('#hint').hidden = true; drawOpts(); $('#nx').hidden = false;
+  }
+  function next() {
+    i++;
+    if (i < items.length) return ask();
+    const best = Math.max(S.best.pasado || 0, score); S.best.pasado = best; save();
+    snd(score >= 7 ? 'win' : 'pop');
+    endModal('pasado', o, { e: score >= 9 ? '🏆' : score >= 7 ? '🎉' : '💪', title: `${score} / ${items.length}`,
+      lines: [`Tu mejor nota: ${best}/${items.length}`].concat(missed.length ? ['Para repasar:<br>' + missed.slice(0, 5).map(x => esc(x.s).replace('___', `<b>${esc(x[x.a])}</b>`)).join('<br>')] : []) });
   }
   $('#nx').onclick = next;
   ask();

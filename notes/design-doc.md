@@ -46,6 +46,8 @@ A bot's wrong answer is a believable mistake: the regular form of an irregular v
 
 **¿Qué es? (name the picture).** 10 words from one vocab topic. The picture is `img/<topic>/<img>` when the word has an `img` field, otherwise its emoji on a coloured card. Answer by typing (article optional; the help bar works), by saying it (🎙️ in the answer row) or by picking from 4 (tap, tap again). City words then ask "¿Es una ventaja o una desventaja?" for an extra point. Results count in the same word stats as Empareja; best % per topic (`qe:<topic>`). Image prompts: `notes/image-prompts.md`.
 
+**Indefinido o imperfecto (⏳).** 10 of the ~108 sentences in `content/pasado.js`, each with one gap and the verb in brackets. Two buttons, Indefinido / Imperfecto (tap, tap again). Then the gap fills with the right form, the English translation and a one-line why. Sentences you missed come first next time, then new ones, then ones you got right (`S.pas[id]` = {ok, bad}); best score in `S.best.pasado`. Rule for new sentences: only add one if exactly ONE form is clearly the most natural (hard cases: saber/conocer/querer/poder changing meaning, `hubo`/`había`, `iba a`, counted times, "toda la noche", time of day).
+
 ## The plan
 `content/plan.js`: 20 days, each with a title, tenses, a grammar topic, a vocab topic and a game (Tres en raya or La bomba, alternating). The home screen shows today's 5 activities: Tarjetas, Rellena, Empareja (odd days) or ¿Qué es? (even days), the day's game, and Habla. Each one opens with the day's settings (your saved difficulty is kept). When all 5 are done, a button starts the next day. After day 20 it loops (ronda 2). Ajustes can move the day back or forward.
 

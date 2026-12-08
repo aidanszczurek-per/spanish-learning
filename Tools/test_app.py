@@ -153,6 +153,17 @@ def play_quees(pg, name, mode):
     return modal(pg)
 
 
+def play_pasado(pg, name):
+    pg.evaluate("APP.launch('pasado', {})")
+    if OUT: shot(pg, f'{name}-pasado.png')
+    for j in range(12):
+        if modal(pg): return True
+        pg.locator('#opts .opt').first.click(); pg.locator('#opts .opt').first.click()
+        if j == 0 and OUT: shot(pg, f'{name}-pasado-answer.png')
+        pg.click('#nx')
+    return modal(pg)
+
+
 def play_help(pg, name, fails):
     """help bar: stem + ending chips, multiple choice, and the Repaso window"""
     pg.evaluate("APP.S.set.help='stem'; APP.launch('tarjetas', {tenses:['pret'], verbs:'irr', n:2})")
@@ -240,6 +251,8 @@ def main():
                 fails.append(f'{name}: empareja did not finish')
             if not play_habla(pg, name): fails.append(f'{name}: habla did not finish')
             if not play_quees(pg, name, 'pick' if name == 'phone' else 'type'): fails.append(f'{name}: quees did not finish')
+            if not play_pasado(pg, name): fails.append(f'{name}: pasado did not finish')
+            if not fits(pg): fails.append(f'{name}: pasado screen scrolls')
             for g in ['habla', 'quees']:
                 pg.evaluate(f"APP.launch('{g}', {{topic:'casa', mode:'pick'}})")
                 if not fits(pg): fails.append(f'{name}: {g} screen scrolls')

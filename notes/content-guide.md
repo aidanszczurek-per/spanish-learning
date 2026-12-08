@@ -28,6 +28,9 @@ All content is in `content/`. After any change run `node Tools/check_content.mjs
 ## A new Habla card (`content/speak.js`)
 `{ q: question, s: structure to use, k: [key groups], ex: [2 example answers] }` under the vocab topic id (5+ per topic). A key group is `'a|b|c'`: one item must appear, matched at the start of a word with accents and case ignored (`'simpatic'` matches simpático/simpática; end an item with a space for a whole word: `'es '`). For patterns use `['label', REGEX]` (`PERF_RX`, `PLUS_RX` are ready). The checker fails if an example answer misses one of its own groups.
 
+## A new Indefinido o imperfecto sentence (`content/pasado.js`)
+Append a row at the END: `[sentence with one ___, 'infinitive (person)', indefinido form, imperfecto form, 'ind' or 'imp', English, why]`. Pronouns before the verb (me, se) stay outside the gap. Only add it if one form is clearly the most natural; if a native could say either, change the sentence until one wins.
+
 ## A new plan day (`content/plan.js`)
 `{ title, t: [tenses], g: grammar topic id or 'mix', v: vocab topic id, game: 'tres' | 'bomba', irr: true (optional, irregular verbs only) }`.
 

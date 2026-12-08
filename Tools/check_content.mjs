@@ -10,9 +10,9 @@ const require = createRequire(import.meta.url);
 const CORE = require(path.join(ROOT, 'js/core.js'));
 const ctx = {};
 vm.createContext(ctx);
-for (const f of ['verbs', 'grammar', 'vocab', 'speak', 'plan'])
+for (const f of ['verbs', 'grammar', 'vocab', 'speak', 'pasado', 'plan'])
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'content', f + '.js'), 'utf8').replace(/^var /gm, 'globalThis.'), ctx);
-const { VERBS, GRAMMAR, GRAMMAR_TOPICS, VOCAB, VOCAB_TOPICS, PLAN, SPEAK } = ctx;
+const { VERBS, GRAMMAR, GRAMMAR_TOPICS, VOCAB, VOCAB_TOPICS, PLAN, SPEAK, PASADO } = ctx;
 
 const errs = [];
 const bad = m => errs.push(m);
@@ -119,6 +119,32 @@ for (const g of GRAMMAR) {
   for (const alt of g.alts || []) if ((g.o || []).map(CORE.norm).includes(CORE.norm(alt))) bad(`${g.id}: alt ${alt} is also a wrong option`);
 }
 for (const t of gTopics) if (GRAMMAR.filter(g => g.t === t).length < 10) bad('grammar topic has under 10 items: ' + t);
+
+// ---- pasado (Indefinido o imperfecto) ----
+{
+  const seenS = new Set();
+  let nInd = 0;
+  for (const p of PASADO) {
+    if (seenS.has(p.s)) bad(`${p.id}: repeated sentence`);
+    seenS.add(p.s);
+    if ((p.s.match(/___/g) || []).length !== 1) bad(`${p.id}: needs exactly one ___`);
+    if (!p.h || !p.ind || !p.imp || !p.en || !p.w) bad(`${p.id}: missing a field`);
+    if (p.ind === p.imp) bad(`${p.id}: both forms identical`);
+    if (p.a !== 'ind' && p.a !== 'imp') bad(`${p.id}: a must be ind or imp`);
+    if (p.a === 'ind') nInd++;
+    if (!/[íaá]\b|ba\w*$|ía\w*$|[aeiou]n$/.test(p.imp) && !/^(era|eran|íbamos|iba|veía|veían|éramos)/.test(p.imp)) bad(`${p.id}: imp form looks odd: ${p.imp}`);
+    // when the infinitive is a verb in VERBS, both forms must be real forms of it (any person)
+    const inf = p.h.split(' ')[0];
+    const v = V[inf];
+    if (v) {
+      const forms = t => new Set([0, 1, 2, 3, 4, 5].map(i => CORE.conj(v, t, i)));
+      if (!forms('pret').has(p.ind)) bad(`${p.id}: ${p.ind} is not a pretérito form of ${inf}`);
+      if (!forms('impf').has(p.imp)) bad(`${p.id}: ${p.imp} is not an imperfecto form of ${inf}`);
+    }
+  }
+  if (PASADO.length < 90) bad('PASADO has under 90 sentences');
+  if (nInd < PASADO.length * 0.4 || nInd > PASADO.length * 0.6) bad(`PASADO is unbalanced: ${nInd} indefinido of ${PASADO.length}`);
+}
 
 // ---- vocab ----
 const vTopics = new Set(VOCAB_TOPICS.map(t => t.id));
