@@ -221,7 +221,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-12-08 · v0.4.5';
+const BUILD = '2026-12-08 · v0.4.6';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -541,7 +541,7 @@ const F = {
   qmode: { l: 'Responder', key: 'mode', opts: () => [['type', SR ? '⌨️ Escribir o 🎙️ decir' : '⌨️ Escribir'], ['pick', '👆 Elegir']] },
   emode: { l: 'Emparejar con', opts: () => [['en', '🇬🇧 Inglés'], ['pic', '🖼️ Dibujos']] }
 };
-const FIELDS = { tarjetas: ['tenses', 'verbs', 'n'], tres: ['tenses', 'verbs', 'diff'], bomba: ['tenses', 'verbs', 'diff', 'bots', 'view'], rellena: ['gtopic', 'mode'], empareja: ['vtopic', 'emode'], habla: ['vtopic'], quees: ['vtopic', 'qmode'] };
+const FIELDS = { tarjetas: ['tenses', 'verbs', 'n'], tres: ['tenses', 'verbs', 'diff'], bomba: ['tenses', 'verbs', 'diff', 'bots'], rellena: ['gtopic', 'mode'], empareja: ['vtopic', 'emode'], habla: ['vtopic'], quees: ['vtopic', 'qmode'] };
 const INTRO = {
   tarjetas: 'Cada verbo sale en 3 formas (1 de 3, 2 de 3…), mezcladas con los otros verbos. Lo que fallas vuelve antes.',
   tres: 'Elige casilla y conjuga para ganarla. Si fallas, el bot puede robártela (y al revés).',
@@ -827,13 +827,15 @@ function playBomba(o) {
   const B = C.BOTS[o.diff];
   const P = [{ ...me(), me: 1, lives: 3 }, ...pickBots(o.bots).map(b => ({ n: b.n, e: b.e, lives: 3 }))];
   const G = { h: 0, q: null, live: false, tok: 0 };
-  const ring = o.view === 'ring';
+  const ring = true; // always the circle
   const top = ring ? `<div class="ring" id="ring"><div class="seats" id="pl"></div><div class="bpos" id="bpos"><div class="bomb" id="bomb">💣</div></div></div><div class="bq" id="bq"></div><div id="msg" class="msg"></div>`
     : `<div class="players" id="pl"></div><div class="bombzone"><div class="bomb" id="bomb">💣</div><div class="bq" id="bq"></div><div id="msg" class="msg"></div></div>`;
   screen('💣 La bomba', `${top}<div class="panel">${ansBox('Conjuga y pasa la bomba…')}</div>`, { cls: 'g-bomba' + (ring ? ' ring-v' : '') + (P.length > 4 ? ' crowd' : '') + (P.length > 6 ? ' crowd2' : '') });
   const inp = wireAns(submit);
   const say = h => { $('#msg').innerHTML = h; };
   const alive = () => P.map((p, i) => p.lives > 0 ? i : -1).filter(i => i >= 0);
+  // throw to anyone else at random, slightly favouring players with more lives (weight = lives + 2)
+  const randAlive = i => { const c = alive().filter(j => j !== i); if (!c.length) return i; let r = rnd() * c.reduce((t, j) => t + P[j].lives + 2, 0); for (const j of c) { r -= P[j].lives + 2; if (r < 0) return j; } return c[c.length - 1]; };
   const nextAlive = i => { for (let k = 1; k <= P.length; k++) { const j = (i + k) % P.length; if (P[j].lives > 0) return j; } return i; };
   // Círculo: seat i sits at angle i/n of a turn, "Tú" at the bottom, the next player to the left (clockwise)
   const seat = i => { const a = 2 * Math.PI * i / P.length; return [-Math.sin(a), Math.cos(a)]; };
@@ -872,7 +874,7 @@ function playBomba(o) {
   function botAct(tok) {
     if (!G.live || tok !== G.tok) return;
     const p = P[G.h], r = C.botTry(o.diff, G.q.v, G.q.t, G.q.p, rnd);
-    if (r.ok) { say(`${p.e} ${esc(p.n)}: «${esc(r.said)}» ✓`); snd('pop'); give(nextAlive(G.h)); }
+    if (r.ok) { say(`${p.e} ${esc(p.n)}: «${esc(r.said)}» ✓`); snd('pop'); give(randAlive(G.h)); }
     else {
       say(`${p.e} ${esc(p.n)}: «${esc(r.said)}» ✗ <small>(era ${esc(r.right)})</small>`);
       later(() => { if (G.live && tok === G.tok) give(G.h); }, 900);
@@ -882,7 +884,7 @@ function playBomba(o) {
     if (!G.live || !P[G.h].me) { if (v.trim()) say('¡Espera! No tienes la bomba.'); return; }
     if (!v.trim()) return;
     const g = grade(v, G.q.a); recForm(G.q, g.good); inp.value = '';
-    if (g.good) { snd('ok'); say(fb(g, G.q.a)); give(nextAlive(G.h)); }
+    if (g.good) { snd('ok'); say(fb(g, G.q.a)); give(randAlive(G.h)); }
     else { snd('bad'); say(fb(g, G.q.a) + ' · ¡Otra!'); G.q = makePrompt(o); $('#bq').innerHTML = `<div class="yt">¡Otra! Sigues con la bomba</div>${bigQ(G.q)}`; helpQ(G.q); }
   }
   function explode() {
