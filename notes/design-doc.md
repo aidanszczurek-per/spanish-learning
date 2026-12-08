@@ -11,7 +11,7 @@ Level and focus: B1, Spain Spanish. Grammar: present subjunctive (querer/esperar
 - Every verb answer is recorded per form (verb + tense + person): right/wrong counts and a spaced-repetition box (0 to 5, next due now, 10 min, 1, 3, 7, 21 days). Forms missed often are "Mis débiles".
 
 ## Help bar (all typing games)
-Above the answer box: ✍️ type · 🧩 Raíz · 🔢 Opciones (saved in `S.set.help`, default Raíz; also in Ajustes).
+Above the answer box: ✍️ type · 🧩 Raíz · 🔢 Opciones (saved in `S.set.help`, default Opciones; also in Ajustes). In Opciones the text box and accent keys are hidden (no phone keyboard, nothing shifts); in Raíz the box is read-only and shows the built word; only ✍️ opens the keyboard. Games without the help bar (Habla) keep the box.
 - **Raíz:** 4 stem chips (right stem + believable wrong ones: other persons, near tenses, the "regularised" form, invented stem-change slips) and 4 ending chips (other persons, other verb class). Tap a stem then an ending, or type the rest, then OK. Compound tenses: auxiliary chips + participle chips.
 - **Opciones:** 4 whole forms, tap twice to answer. A right answer here does not move the form up a spaced-repetition box.
 - Rellena (typed) gets half-word prefixes and its own wrong options.
@@ -54,3 +54,5 @@ Progress is saved in the browser (`localStorage`, key `vamos.v1`). Ajustes → "
 
 ## Coming next
 Stage 3 is built (v0.4.0); the pictures for ¿Qué es? are still emoji until Aidan generates them. Stage 4: phone polish, sounds, publishing checks. Stage 5: extra games (see `plan.md`).
+
+**Full screen.** Header button (`#fs`, `fsToggle`/`fsDraw` in index.html): gold, glowing and pulsing "⛶ Pantalla completa" when windowed; in full screen it becomes "✕ Salir", which flashes red every 6 s. Hidden where the browser has no Fullscreen API (iPhone Safari).

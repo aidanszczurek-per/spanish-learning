@@ -57,6 +57,11 @@ button{font:inherit;cursor:pointer;color:inherit}
 /* answers */
 .panel{flex:none;display:flex;flex-direction:column;gap:6px}
 .ans{display:flex;gap:6px}
+.ans.off input,.ans.off #go{display:none}.ans.off:not(:has(.mic1)),.acc.off{display:none}
+.fs{background:var(--gold,#f5b301);color:#3a2a00;border:0;border-radius:12px;height:38px;padding:0 12px;font-size:15px;font-weight:800;white-space:nowrap;flex:none;animation:fsglow 1.4s ease-in-out infinite}
+.fs.in{background:rgba(255,255,255,.2);color:#fff;animation:fsflash 6s ease-in-out infinite}
+@keyframes fsglow{0%,100%{box-shadow:0 0 4px 1px rgba(255,214,90,.7);transform:scale(1)}50%{box-shadow:0 0 18px 7px rgba(255,214,90,.95);transform:scale(1.07)}}
+@keyframes fsflash{0%,78%,100%{box-shadow:none;transform:none;background:rgba(255,255,255,.2)}86%{box-shadow:0 0 18px 7px rgba(255,120,120,.95);transform:scale(1.12);background:#e04848}94%{box-shadow:0 0 6px 2px rgba(255,120,120,.6);transform:scale(1.04);background:#e04848}}
 .ans input{flex:1;min-width:0;font-size:19px;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;outline:none}
 .ans input:focus{border-color:var(--sea2)}
 .acc{display:flex;gap:4px}.k{flex:1;border:0;background:#fff;border-radius:8px;padding:6px 0;font-size:17px;box-shadow:0 1px 0 var(--line)}
@@ -216,7 +221,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-12-01 · v0.4.4';
+const BUILD = '2026-12-08 · v0.4.5';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -340,13 +345,27 @@ const GAMES = {
 const gName = id => id === 'mix' ? 'Mezcla de todo' : (GRAMMAR_TOPICS.find(t => t.id === id) || {}).name || id;
 const vName = id => (VOCAB_TOPICS.find(t => t.id === id) || {}).name || id;
 
+/* full screen: glowing gold button when windowed, flashing red-ish "Salir" every 6 s when full */
+const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function fsDraw() { const b = $('#fs'); if (!b) return; const on = fsOn(); b.classList.toggle('in', on); b.innerHTML = on ? '✕ Salir' : '⛶ Pantalla completa'; b.setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa'); }
+function fsToggle() {
+  const d = document, e = d.documentElement;
+  try {
+    if (fsOn()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else { const p = (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.catch) p.catch(() => { }); }
+  } catch (er) { }
+}
+document.addEventListener('fullscreenchange', fsDraw); document.addEventListener('webkitfullscreenchange', fsDraw);
 function screen(title, body, opt = {}) {
   clearTM(); hush();
-  app.innerHTML = `<header class="top">${opt.back === false ? '' : '<button class="ib" data-a="home" aria-label="Inicio">←</button>'}<h1>${title}</h1><button class="ib" data-a="snd" aria-label="Sonido">${S.set.sound ? '🔊' : '🔇'}</button></header><main class="main ${opt.cls || ''}">${body}</main>`;
+  setTimeout(fsDraw, 0);
+  app.innerHTML =`<header class="top">${opt.back === false ? '' : '<button class="ib" data-a="home" aria-label="Inicio">←</button>'}<h1>${title}</h1>${FS_OK ? `<button class="fs" data-a="fs" id="fs"></button>` : ''}<button class="ib" data-a="snd" aria-label="Sonido">${S.set.sound ? '🔊' : '🔇'}</button></header><main class="main ${opt.cls || ''}">${body}</main>`;
 }
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   if (b.dataset.a === 'home') home();
+  if (b.dataset.a === 'fs') fsToggle();
   if (b.dataset.a === 'snd') { S.set.sound = !S.set.sound; save(); b.textContent = S.set.sound ? '🔊' : '🔇'; snd('pop'); }
 });
 
@@ -372,7 +391,7 @@ function wireAns(onSubmit) {
     b.onpointerdown = e => e.preventDefault();
     b.onclick = () => { const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s; inp.value = inp.value.slice(0, s) + b.dataset.k + inp.value.slice(en); inp.focus(); inp.setSelectionRange(s + 1, s + 1); };
   });
-  H.inp = inp; H.submit = onSubmit; H.q = null;
+  H.inp = inp; H.submit = onSubmit; H.q = null; H.on = false;
   $('#help').onpointerdown = e => { if (e.target.closest('button')) e.preventDefault(); };
   $('#help').onclick = helpTap;
   drawHelp();
@@ -385,8 +404,9 @@ function wireAns(onSubmit) {
    H.used = 'stem' | 'opts' after a chip or option was used (opts: a right answer does not move the form up a box). */
 const H = { q: null, used: '', sel: null, c: null, end: '' };
 const HMODES = [['type', '✍️', 'Escribir'], ['stem', '🧩', 'Raíz'], ['opts', '🔢', 'Opciones']];
-const helpMode = () => S.set.help || 'stem';
+const helpMode = () => S.set.help || 'opts';
 function helpQ(q) {
+  H.on = true;
   if (q === H.q && q) return;
   H.q = q; H.used = ''; H.sel = null; H.end = ''; H.c = null;
   if (q && q.v) H.c = { ...C.chips(q.v, q.t, q.p, rnd), opts: C.choices(q.v, q.t, q.p, rnd), cmp: q.t === 'perf' || q.t === 'plus' };
@@ -414,6 +434,11 @@ function drawHelp() {
     more = `<div class="hopts">${c.opts.map(x => `<button class="hk ho ${H.sel === 'o:' + x ? 'on' : ''}" data-op="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   }
   el.innerHTML = `<div class="hrow">${seg}<div class="hc">${row}</div></div>${more}`;
+  // options mode: no text box (no keyboard, nothing shifts); chips mode: box shows the built word but is read-only
+  if (H.inp && H.on) {
+    $('.ans')?.classList.toggle('off', m === 'opts'); $('.acc')?.classList.toggle('off', m !== 'type');
+    H.inp.readOnly = m !== 'type'; H.inp.inputMode = m === 'type' ? 'text' : 'none';
+  }
 }
 function helpTap(e) {
   const b = e.target.closest('button'); if (!b) return;

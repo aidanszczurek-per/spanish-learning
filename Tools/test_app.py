@@ -180,9 +180,11 @@ def play_help(pg, name, fails):
     if pg.locator('.rr').count() != 6: fails.append(f'{name}: repaso did not show 6 lines')
     pg.click('#rNx')
     if modal(pg) or not pg.locator('#reveal').is_visible(): fails.append(f'{name}: repaso did not return to the question')
+    if pg.locator('#inp').is_visible(): fails.append(f'{name}: text box visible in Opciones mode')
+    pg.locator('.hmb[data-hm="type"]').click()
     type_answer(pg, pg.evaluate(SOLVE_CARD)[0])
     if 'Correcto' not in pg.inner_text('#msg'): fails.append(f'{name}: retry after repaso failed')
-    pg.evaluate("APP.S.set.help='stem'")
+    pg.evaluate("APP.S.set.help='type'")
 
 
 def fits(pg):
@@ -202,6 +204,7 @@ def main():
             pg.on('console', lambda m: m.type == 'error' and errors.append(f'{name} console: {m.text}'))
             pg.goto(f'http://127.0.0.1:{PORT}/index.html?test&seed=3&fuse=1500')
             pg.wait_for_selector('.plan')
+            pg.evaluate("APP.S.set.help='type'")  # the games below fill #inp; Opciones (the default) hides it
             if not fits(pg): fails.append(f'{name}: home scrolls')
             shot(pg, f'{name}-home.png')
             if not play_tarjetas(pg, name, fails): fails.append(f'{name}: tarjetas did not finish')
@@ -222,6 +225,7 @@ def main():
             if name == 'desk':  # the thrown bomb: with &anim the pass is animated even in test mode
                 pg.goto(f'http://127.0.0.1:{PORT}/index.html?test&anim&seed=3&fuse=60000')
                 pg.wait_for_selector('.plan')
+                pg.evaluate("APP.S.set.help='type'")
                 pg.evaluate("APP.launch('bomba', {tenses:['pres'], verbs:'all', diff:'hard', bots:2, view:'ring'})")
                 pg.wait_for_selector('#bq .bigq')
                 type_answer(pg, pg.evaluate(SOLVE_BIG))
