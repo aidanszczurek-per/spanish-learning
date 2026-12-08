@@ -18,6 +18,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .top h1 small{font-weight:500;opacity:.75;font-size:13px;margin-left:4px}
 .ib{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;min-width:38px;height:38px;font-size:18px}
 .main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10px;overflow:auto}
+.sp{margin-top:auto}.main>:last-child{margin-bottom:auto} /* free space split: half between blocks, half below, so the answer panel sits nearer the question */
 .btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;font-size:16px;background:var(--sea);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.18)}
 .btn:active{transform:translateY(1px);box-shadow:none}
 .btn.alt{background:#fff;color:var(--sea);box-shadow:inset 0 0 0 2px var(--sea)}
@@ -143,6 +144,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .why{font-size:14px;color:var(--muted);margin-top:6px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .opt{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;font-size:17px;font-weight:600}
+.opt small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
 .opt.sel{border-color:var(--gold);background:#fff6dc}.opt.right{border-color:var(--green);background:#d9f2e3}.opt.wrong{border-color:var(--red);background:#fde0e0}
 .hint{font-size:12px;color:var(--muted);text-align:center}
 .help{display:flex;flex-direction:column;gap:4px}.help:empty{display:none}
@@ -222,7 +224,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-12-08 · v0.5.2';
+const BUILD = '2026-12-08 · v0.5.4';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -634,7 +636,7 @@ function playTarjetas(o) {
   const deck = buildDeck(o), seq = mixDeck(deck);
   let si = 0, ci = seq[0][0], qi = seq[0][1], state = 'ask', right = 0, wrong = 0;
   const missed = [];
-  screen('🃏 Tarjetas', `<div class="prog" id="prog"></div><div class="fcard flip" id="fc"></div><div style="flex:1"></div>
+  screen('🃏 Tarjetas', `<div class="prog" id="prog"></div><div class="fcard flip" id="fc"></div><div class="sp"></div>
     <div class="panel"><div id="msg" class="msg"></div>${ansBox()}
     <div class="row2"><button class="btn alt" id="reveal">No lo sé · ver</button><button class="btn alt" id="rep" hidden>📖 Repaso</button><button class="btn" id="nx" hidden>Siguiente →</button></div>
     <div class="row2" id="self" hidden><button class="btn bad" id="no">✗ No lo sabía</button><button class="btn good" id="yes">✓ Lo sabía</button></div></div>`, { cls: 'g-tar' });
@@ -726,7 +728,7 @@ function playTres(o) {
   const meFirst = S.tresNext !== 'bot';
   S.tresNext = meFirst ? 'bot' : 'me'; save();
   screen('⭕ Tres en raya', `<div class="vs"><span class="me">✕ ${me().e}</span><span class="vsx">contra</span><span class="bo">◯ ${bot.e} ${bot.n} · ${B.name}</span></div>
-    <div class="board" id="board"></div><div style="flex:1"></div>
+    <div class="board" id="board"></div><div class="sp"></div>
     <div class="panel"><div id="msg" class="msg"></div><div id="qq" class="qline"></div>${ansBox()}</div>`, { cls: 'g-tres' });
   const inp = wireAns(submit);
   const say = h => { $('#msg').innerHTML = h; };
@@ -930,7 +932,7 @@ function playRellena(o) {
   let i = 0, score = 0, state = 'ask', sel = null, opts = [];
   const missed = [];
   screen('✏️ Rellena', `<div class="prog" id="prog"></div><div class="sheet"><div class="topic">${esc(gName(o.topic))}</div><div class="sent" id="sent"></div><div class="why" id="why"></div></div>
-    <div style="flex:1"></div><div class="panel"><div id="msg" class="msg"></div>${pickMode ? '<div class="opts" id="opts"></div><div class="hint" id="hint">Toca una respuesta y otra vez para confirmar</div>' : ansBox()}<button class="btn" id="nx" hidden>Siguiente →</button></div>`);
+    <div class="sp"></div><div class="panel"><div id="msg" class="msg"></div>${pickMode ? '<div class="opts" id="opts"></div><div class="hint" id="hint">Toca una respuesta y otra vez para confirmar</div>' : ansBox()}<button class="btn" id="nx" hidden>Siguiente →</button></div>`);
   const inp = pickMode ? null : wireAns(v => { if (state === 'shown') return next(); if (v.trim()) answer(v); });
   function show(filled, good) {
     const it = items[i];
@@ -1187,7 +1189,7 @@ function playPasado(o) {
   let i = 0, score = 0, state = 'ask', sel = null;
   const missed = [], NAME = { ind: 'Indefinido', imp: 'Imperfecto' };
   screen('⏳ Indefinido o imperfecto', `<div class="prog" id="prog"></div><div class="sheet"><div class="topic">¿Indefinido o imperfecto?</div><div class="sent" id="sent"></div><div class="qen" id="en"></div><div class="why" id="why"></div></div>
-    <div style="flex:1"></div><div class="panel"><div id="msg" class="msg"></div><div class="opts" id="opts"></div><div class="hint" id="hint">Toca una respuesta y otra vez para confirmar</div><button class="btn" id="nx" hidden>Siguiente →</button></div>`);
+    <div class="sp"></div><div class="panel"><div id="msg" class="msg"></div><div class="opts" id="opts"></div><div class="hint" id="hint">Toca una respuesta y otra vez para confirmar</div><button class="btn" id="nx" hidden>Siguiente →</button></div>`);
   function show(filled, good) {
     const it = items[i];
     const gap = filled == null ? '<span class="gap">&nbsp;</span>' : `<span class="gap ${good ? 'g' : 'b'}">${esc(filled)}</span>`;
@@ -1196,7 +1198,7 @@ function playPasado(o) {
   }
   function drawOpts() {
     const a = items[i].a;
-    $('#opts').innerHTML = ['ind', 'imp'].map(k => `<button class="opt ${k === sel ? 'sel' : ''} ${state === 'shown' && k === a ? 'right' : ''} ${state === 'shown' && k === sel && k !== a ? 'wrong' : ''}" data-k="${k}">${NAME[k]}</button>`).join('');
+    $('#opts').innerHTML = ['ind', 'imp'].map(k => `<button class="opt ${k === sel ? 'sel' : ''} ${state === 'shown' && k === a ? 'right' : ''} ${state === 'shown' && k === sel && k !== a ? 'wrong' : ''}" data-k="${k}">${esc(items[i][k])}<small>${NAME[k]}</small></button>`).join('');
     $$('#opts .opt').forEach(b => b.onclick = () => {
       if (state !== 'ask') return;
       const k = b.dataset.k;
