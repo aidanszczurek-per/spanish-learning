@@ -140,7 +140,6 @@ def play_habla(pg, name):
     for j in range(7):
         if modal(pg): return True
         if j == 0 and OUT: shot(pg, f'{name}-habla.png')
-        if not pg.locator('#res .vshow').count(): print('WARN habla options not hidden at first')
         pick_first(pg, '#res')
         if j == 0 and OUT: shot(pg, f'{name}-habla-say.png')
         pg.click('#nx')
@@ -190,9 +189,8 @@ def play_help(pg, name, fails):
     """help bar: options only, hidden behind 👀 Ver opciones; a wrong option opens the Repaso window"""
     pg.evaluate("APP.launch('tarjetas', {tenses:['pret'], verbs:'irr', n:2})")
     if pg.locator('.hmb').count(): fails.append(f'{name}: mode buttons still shown')
-    if pg.locator('.ho').count() or not pg.locator('#help .vshow').count(): fails.append(f'{name}: options not hidden behind Ver opciones')
+    if not pg.locator('.ho').count() or pg.locator('#help .vshow').count(): fails.append(f'{name}: options not shown by default')
     if pg.locator('#inp').is_visible(): fails.append(f'{name}: text box visible')
-    pg.click('#help .vshow')
     ans = pg.evaluate(SOLVE_CARD)[0]
     b = pg.locator(f'.hk.ho[data-op="{ans}"]')
     b.click()
@@ -200,7 +198,9 @@ def play_help(pg, name, fails):
     if not fits(pg): fails.append(f'{name}: tarjetas with options scrolls')
     b.click()
     if 'Correcto' not in pg.inner_text('#msg'): fails.append(f'{name}: option answer not accepted')
+    pg.click('#hideb')  # 🙈: from the next question the options hide behind 👀 Ver opciones
     pg.click('#nx')
+    if pg.locator('.ho').count() or not pg.locator('#help .vshow').count(): fails.append(f'{name}: 🙈 did not hide the options')
     pg.click('#help .vshow')
     ans = pg.evaluate(SOLVE_CARD)[0]
     k = pg.evaluate("a => [...document.querySelectorAll('.ho')].findIndex(b => b.textContent.trim() !== a)", ans)
@@ -261,7 +261,7 @@ def main():
             if not play_rellena(pg): fails.append(f'{name}: rellena did not finish')
             if name == 'phone':
                 pg.evaluate("APP.launch('rellena', {topic:'subj-deseos'})")
-                pg.click('#opts .vshow'); pg.locator('#opts .opt').first.click()
+                pg.locator('#opts .opt').first.click()
                 shot(pg, 'phone-rellena.png')
             if not play_empareja(pg, 'pic' if name == 'phone' else 'en', (lambda: shot(pg, 'phone-empareja.png')) if name == 'phone' else None):
                 fails.append(f'{name}: empareja did not finish')

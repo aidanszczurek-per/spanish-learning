@@ -213,7 +213,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 .exb{border:0;background:var(--paper);border-radius:10px;padding:7px 10px;text-align:left;font-size:15px;color:var(--ink);box-shadow:0 1px 4px rgba(80,60,20,.12)}
 /* habla read-aloud */
 .gap.cur{border-color:var(--gold);background:#fff6dc}.qen mark{background:#fff0b8;color:inherit;border-radius:4px;padding:0 2px}
-.vshow{grid-column:1/-1;width:100%}.opts .vshow,.hres>.vshow{border:2px dashed var(--line);background:#fff;border-radius:12px;padding:12px;font-size:17px;font-weight:700;color:var(--sea)}
+.vshow{grid-column:1/-1;width:100%}#hideb.on{background:var(--gold);color:#3a2a00}.opts .vshow,.hres>.vshow{border:2px dashed var(--line);background:#fff;border-radius:12px;padding:12px;font-size:17px;font-weight:700;color:var(--sea)}
 .opts.one{grid-template-columns:1fr}.opts.one .opt{font-size:15px;font-weight:500;text-align:left;padding:10px 12px;line-height:1.3}
 .tgt{font-size:clamp(18px,2.6dvh,22px);font-weight:600;line-height:1.4;background:var(--paper);border-radius:12px;padding:12px}
 .tgt .y{color:#0b5c35}.tgt .n{color:#b3261e;text-decoration:underline}
@@ -242,7 +242,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-12-18 · v0.6.2';
+const BUILD = '2026-12-18 · v0.6.3';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -381,7 +381,7 @@ function fsToggle() {
 }
 document.addEventListener('fullscreenchange', fsDraw); document.addEventListener('webkitfullscreenchange', fsDraw);
 function screen(title, body, opt = {}) {
-  clearTM(); hush();
+  clearTM(); hush(); HIDE = false;
   setTimeout(fsDraw, 0);
   app.innerHTML =`<header class="top">${opt.back === false ? '' : '<button class="ib" data-a="home" aria-label="Inicio">←</button>'}<h1>${title}</h1>${FS_OK ? `<button class="fs" data-a="fs" id="fs"></button>` : ''}<button class="ib" data-a="snd" aria-label="Sonido">${S.set.sound ? '🔊' : '🔇'}</button></header><main class="main ${opt.cls || ''}">${body}</main>`;
 }
@@ -389,6 +389,7 @@ app.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   if (b.dataset.a === 'home') home();
   if (b.dataset.a === 'fs') fsToggle();
+  if (b.dataset.a === 'hide') hideToggle();
   if (b.dataset.a === 'snd') { S.set.sound = !S.set.sound; save(); b.textContent = S.set.sound ? '🔊' : '🔇'; snd('pop'); }
 });
 
@@ -428,13 +429,29 @@ function wireAns(onSubmit) {
 const H = { q: null, used: '', sel: null, c: null, end: '' };
 // options start hidden: think of the answer first, then tap to see them
 const VSHOW = '<button class="hk vshow" data-show="1">👀 Ver opciones</button>';
-function veil(el, draw) { el.innerHTML = VSHOW; el.querySelector('.vshow').onclick = () => { snd('pop'); draw(); }; }
+// options are shown by default; the 🙈 button in the header hides them (think first) until the game is left
+let HIDE = false;
+function hideBtn() {
+  let b = $('#hideb');
+  if (!b) { const snd = $('.top [data-a="snd"]'); if (!snd) return; snd.insertAdjacentHTML('beforebegin', '<button class="ib" data-a="hide" id="hideb"></button>'); b = $('#hideb'); }
+  b.textContent = HIDE ? '👀' : '🙈'; b.classList.toggle('on', HIDE);
+  b.title = b.ariaLabel = HIDE ? 'Mostrar las opciones' : 'Ocultar las opciones (piensa primero)';
+}
+function hideToggle() {
+  HIDE = !HIDE; hideBtn(); snd('pop');
+  if (!HIDE) $$('.vshow').forEach(v => v.click()); // showing again: open the current question's options too
+}
+function veil(el, draw) {
+  hideBtn();
+  if (!HIDE) return draw();
+  el.innerHTML = VSHOW; el.querySelector('.vshow').onclick = () => { snd('pop'); draw(); };
+}
 const HMODES = [['type', '✍️', 'Escribir'], ['stem', '🧩', 'Raíz'], ['opts', '🔢', 'Opciones']];
 const helpMode = () => 'opts'; // every game answers by options now (✍️/🧩 modes removed 2026-12-18; S.set.help no longer used)
 function helpQ(q) {
   H.on = true;
   if (q === H.q && q) return;
-  H.q = q; H.used = ''; H.sel = null; H.end = ''; H.c = null; H.show = H.noHide;
+  H.q = q; H.used = ''; H.sel = null; H.end = ''; H.c = null; H.show = H.noHide || !HIDE;
   if (q && q.v) H.c = { ...C.chips(q.v, q.t, q.p, rnd), opts: C.choices(q.v, q.t, q.p, rnd), cmp: q.t === 'perf' || q.t === 'plus' };
   else if (q) {
     let o = shuffle([q.a, ...(q.o || [])]).slice(0, 4); if (!o.includes(q.a)) o[0] = q.a;
@@ -458,6 +475,7 @@ function drawHelp() {
   } else {
     const trap = new Set(c.opts.map(C.plain)).size < c.opts.length;
     row = `<span class="htip">${trap ? '⚠️ Ojo con la tilde · ' : ''}Toca una y otra vez para confirmar</span>`;
+    if (!H.noHide) hideBtn();
     if (!H.show) { row = ''; more = `<div class="hopts">${VSHOW}</div>`; }
     else more = `<div class="hopts">${c.opts.map(x => `<button class="hk ho ${H.sel === 'o:' + x ? 'on' : ''}" data-op="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   }
