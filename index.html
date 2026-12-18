@@ -242,7 +242,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-12-18 · v0.6.1';
+const BUILD = '2026-12-18 · v0.6.2';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -529,11 +529,10 @@ function home() {
     <h2 class="gh">Juegos</h2>
     <section class="tiles">${Object.entries(GAMES).map(([k, g]) => `<button class="tile ${g.soon ? 'soon' : ''}" data-g="${k}"><span class="te">${g.e}</span><span><b>${g.n}</b><small>${g.d}</small></span></button>`).join('')}</section>
     <section class="who"><h3>¿Quién eres?</h3><div class="whos">${CAST.map(c => `<button class="wc ${c === meC() ? 'on' : ''}" data-me="${c.id}">${c.e}<span>${esc(c.n)}</span></button>`).join('')}</div></section>
-    <nav class="foot"><button class="btn alt" id="toProg">📈 Progreso</button><button class="btn alt" id="toSet">⚙️ Ajustes</button></nav>
+    <nav class="foot"><button class="btn alt" id="toSet">⚙️ Ajustes</button></nav>
     <div class="stamp">${BUILD}</div>`, { back: false });
   $$('.tile').forEach(b => b.onclick = () => { if (!GAMES[b.dataset.g].soon) setup(b.dataset.g); });
   $$('.wc').forEach(b => b.onclick = () => { S.me = b.dataset.me; save(); snd('pop'); $$('.wc').forEach(x => x.classList.toggle('on', x === b)); });
-  $('#toProg').onclick = progress;
   $('#toSet').onclick = settings;
 }
 
@@ -1339,65 +1338,20 @@ function playNatural(o) {
   ask();
 }
 
-/* ===== progress, settings, moving progress between devices ===== */
-function progress() {
-  const W = weakForms().slice(0, 8);
-  const tot = Object.values(S.log).reduce((a, b) => a + b, 0);
-  const tense = C.TENSES.map(t => { const x = S.tense[t] || { ok: 0, bad: 0 }, n = x.ok + x.bad, p = n ? Math.round(x.ok / n * 100) : 0; return `<div class="stat"><span>${C.T_NAME[t]}</span><span>${n ? p + '% · ' + n : '—'}</span></div><div class="bar"><i style="width:${p}%"></i></div>`; }).join('');
-  const gram = GRAMMAR_TOPICS.map(t => { const b = S.best['rel:' + t.id]; return `<div class="stat"><span>${esc(t.name)}</span><span>${b != null ? b + '/10' : '—'}</span></div>`; }).join('');
-  const bots = ['tres', 'bomba'].map(g => Object.entries(C.BOTS).map(([k, b]) => { const R = S.bots[g + '-' + k]; return R ? `<div class="stat"><span>${GAMES[g].n} · ${b.name}</span><span>${R.w}G ${R.l}P${g === 'tres' ? ' ' + R.d + 'E' : ''}</span></div>` : ''; }).join('')).join('');
-  screen('📈 Progreso', `
-    <div class="card"><div class="stat"><span>🔥 Racha</span><b>${streak()} días</b></div><div class="stat"><span>Respuestas hoy</span><b>${S.log[dkey()] || 0}</b></div><div class="stat"><span>Respuestas en total</span><b>${tot}</b></div></div>
-    <div class="card"><h3>Tus puntos débiles</h3>${W.length ? W.map(w => `<div class="weak">${esc(w.v.inf)} · ${C.PERS[w.p]} · ${C.T_SHORT[w.t]} → <b>${esc(C.conj(w.v, w.t, w.p))}</b> <small>(✗${w.f.bad} ✓${w.f.ok})</small></div>`).join('') + '<button class="btn gold" id="pw" style="width:100%;margin-top:8px">🃏 Practicar mis débiles</button>' : '<p>Aún nada. ¡Juega un poco y aquí verás lo que más fallas!</p>'}</div>
-    <div class="card"><h3>Tiempos verbales</h3>${tense}</div>
-    <div class="card"><h3>Rellena: mejor nota</h3>${gram}</div>
-    ${bots ? `<div class="card"><h3>Contra los bots</h3>${bots}</div>` : ''}`);
-  if (W.length) $('#pw').onclick = () => playTarjetas(Object.assign(defaults('tarjetas'), { verbs: 'weak', tenses: [...new Set(W.map(w => w.t))].sort((a, b) => C.TENSES.indexOf(a) - C.TENSES.indexOf(b)) }));
-}
+/* ===== settings (everything is saved only in this browser: localStorage, nothing leaves the device) ===== */
 function settings() {
   screen('⚙️ Ajustes', `
     <div class="card"><div class="stat"><span>Sonido</span><button class="chip ${S.set.sound ? 'on' : ''}" id="sSnd">${S.set.sound ? 'Sí' : 'No'}</button></div>
     <div class="stat"><span>Acentos estrictos<br><small>(sin acento = fallo)</small></span><button class="chip ${S.set.strict ? 'on' : ''}" id="sStr">${S.set.strict ? 'Sí' : 'No'}</button></div></div>
-    <div class="card"><h3>📲 Pasar progreso</h3><p style="margin:0 0 8px">Copia tu código aquí y pégalo en el otro dispositivo (portátil ↔ móvil).</p>
-      <div class="row2"><button class="btn" id="exp">Copiar mi código</button><button class="btn alt" id="imp">Pegar un código</button></div>
-      <textarea id="code" placeholder="Aquí aparece o se pega el código" hidden></textarea><div id="cmsg" class="msg"></div></div>
-    <div class="card"><h3>Borrar todo</h3><button class="btn bad" id="rst">Borrar mi progreso</button></div>
+    <div class="card"><h3>🔒 Solo en este dispositivo</h3><p style="margin:0 0 8px">Tus ajustes, tu personaje y lo que has practicado se guardan solo en este navegador. Nadie más los ve.</p>
+      <button class="btn bad" id="rst" style="width:100%">Empezar de cero</button></div>
     <div class="stamp">${BUILD}</div>`);
   $('#sSnd').onclick = () => { S.set.sound = !S.set.sound; save(); settings(); };
   $('#sStr').onclick = () => { S.set.strict = !S.set.strict; save(); settings(); };
-  const ta = $('#code'), cm = $('#cmsg');
-  $('#exp').onclick = async () => {
-    const code = await exportCode(); ta.hidden = false; ta.value = code; ta.select();
-    try { await navigator.clipboard.writeText(code); cm.textContent = '✓ Copiado. Pégalo en el otro dispositivo: Ajustes → Pegar un código.'; } catch (e) { cm.textContent = 'Selecciona el texto y cópialo.'; }
-  };
-  $('#imp').onclick = async () => {
-    if (ta.hidden) { ta.hidden = false; ta.value = ''; ta.focus(); cm.textContent = 'Pega el código y pulsa otra vez «Pegar un código».'; return; }
-    try {
-      const obj = await importCode(ta.value.trim());
-      if (!confirm('Esto sustituye el progreso de este dispositivo. ¿Seguir?')) return;
-      S = Object.assign(fresh(), obj); save(); cm.textContent = '✓ ¡Progreso cargado!'; snd('win');
-    } catch (e) { cm.textContent = '✗ Ese código no funciona. ¿Lo copiaste entero?'; }
-  };
-  $('#rst').onclick = () => { if (confirm('¿Borrar TODO tu progreso?') && confirm('¿Seguro? No se puede deshacer.')) { S = fresh(); save(); home(); } };
-}
-const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-const unb64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(s), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
-async function exportCode() {
-  const bytes = new TextEncoder().encode(JSON.stringify(S));
-  if (window.CompressionStream) { const z = await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(); return 'VAMOS1.' + b64(new Uint8Array(z)); }
-  return 'VAMOS0.' + b64(bytes);
-}
-async function importCode(code) {
-  const [h, body] = code.replace(/\s/g, '').split('.');
-  let bytes = unb64(body);
-  if (h === 'VAMOS1') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-  else if (h !== 'VAMOS0') throw new Error('bad header');
-  const obj = JSON.parse(new TextDecoder().decode(bytes));
-  if (!obj || obj.v !== 1 || !obj.forms) throw new Error('bad data');
-  return obj;
+  $('#rst').onclick = () => { if (confirm('¿Borrar todo lo guardado en este dispositivo?')) { S = fresh(); save(); home(); } };
 }
 
-window.APP = { get S() { return S; }, home, setup, launch, progress, settings, makePrompt, exportCode, importCode };
+window.APP = { get S() { return S; }, home, setup, launch, settings, makePrompt };
 home();
 </script>
 </body>

@@ -25,6 +25,6 @@ A Spanish practice web app for Aidan (B1, studied at Lacunza IH San Sebastián; 
 - **Test mode for EVERY browser test** (`?test`: no sound, fast bots, seeded random, fresh save, `&fuse=ms` for the bomb). New timed pauses use `later()` so test mode skips them; screen changes clear every timer.
 - **Tests after changes:** `node Tools/check_content.mjs`; for UI or game changes also `python Tools/test_app.py <folder>` (Playwright + Edge, from a scratch venv) and look at the screenshots. Reduced screenshots: desktop 1366 plus phone portrait, key states only.
 - **Animations:** every new animation needs to respect `prefers-reduced-motion` (one global rule covers CSS animations).
-- **Progress** is saved in `localStorage` (`vamos.v1`); "Pasar progreso" in Ajustes moves it between devices as a code. Never rename saved fields without a migration in the load code.
+- **Saving:** each visitor's settings and practice stay in their own browser's `localStorage` (`vamos.v1`); no accounts, no sharing between devices. Never rename saved fields without a migration in the load code.
 - **Keep notes in step:** after any game, content or rule change update `notes/design-doc.md` or `notes/code-map.md`, and add to today's `notes/patch-notes/YYYY-MM-DD.md`.
 - **Pictures** (Stage 3, ¿Qué es?): one picture per word in `img/<topic>/`, emoji placeholders until then; no pictures taken from the web.

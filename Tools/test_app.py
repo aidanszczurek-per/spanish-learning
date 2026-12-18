@@ -284,14 +284,10 @@ def main():
                 names = pg.locator('.pl .nm').all_inner_texts()
                 if 'Maieta' in names: fails.append(f'{name}: picked character came up as a bot'); break
             pg.evaluate("APP.S.me='aidan'; APP.home()")
-            # progress + settings + move-progress code round trip
-            pg.evaluate("APP.progress()")
-            if name == 'desk': shot(pg, 'desk-progress.png')
-            ok = pg.evaluate("""(async()=>{const c=await APP.exportCode(); const o=await APP.importCode(c);
-                 return JSON.stringify(o)===JSON.stringify(APP.S) && c.length})()""")
-            if not ok: fails.append(f'{name}: progress code round trip failed')
-            else: print(f'{name}: progress code is {ok} characters')
+            # settings screen: no progress screen or move-progress code any more
+            if pg.locator('#toProg').count(): fails.append(f'{name}: Progreso button still on home')
             pg.evaluate("APP.settings()")
+            if name == 'desk': shot(pg, 'desk-settings.png')
             pg.close()
         br.close()
     srv.shutdown()
