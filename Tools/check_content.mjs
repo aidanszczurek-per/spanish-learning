@@ -10,9 +10,9 @@ const require = createRequire(import.meta.url);
 const CORE = require(path.join(ROOT, 'js/core.js'));
 const ctx = {};
 vm.createContext(ctx);
-for (const f of ['verbs', 'grammar', 'vocab', 'speak', 'pasado', 'plan'])
+for (const f of ['verbs', 'grammar', 'vocab', 'speak', 'pasado', 'natural', 'plan'])
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'content', f + '.js'), 'utf8').replace(/^var /gm, 'globalThis.'), ctx);
-const { VERBS, GRAMMAR, GRAMMAR_TOPICS, VOCAB, VOCAB_TOPICS, PLAN, SPEAK, PASADO } = ctx;
+const { VERBS, GRAMMAR, GRAMMAR_TOPICS, VOCAB, VOCAB_TOPICS, PLAN, SPEAK, PASADO, NATURAL } = ctx;
 
 const errs = [];
 const bad = m => errs.push(m);
@@ -119,6 +119,26 @@ for (const g of GRAMMAR) {
   for (const alt of g.alts || []) if ((g.o || []).map(CORE.norm).includes(CORE.norm(alt))) bad(`${g.id}: alt ${alt} is also a wrong option`);
 }
 for (const t of gTopics) if (GRAMMAR.filter(g => g.t === t).length < 10) bad('grammar topic has under 10 items: ' + t);
+
+// ---- natural (¿Cómo lo diría un nativo?) ----
+{
+  const seen = new Set();
+  for (const n of NATURAL) {
+    if (seen.has(n.en)) bad(`${n.id}: repeated sentence`);
+    seen.add(n.en);
+    const bl = n.p.filter(Array.isArray);
+    if (bl.length < 2) bad(`${n.id}: needs 2+ blanks`);
+    if (n.p.some(x => !Array.isArray(x) && typeof x !== 'string')) bad(`${n.id}: a part is neither text nor a blank`);
+    for (const x of bl) {
+      if (x.length !== 5 || x.some(y => typeof y !== 'string' || !y.trim())) bad(`${n.id}: blank needs 5 non-empty strings: ${x[0]}`);
+      if (new Set(x.slice(0, 3)).size !== 3) bad(`${n.id}: options not distinct: ${x[0]}`);
+      if (!n.en.includes(x[3])) bad(`${n.id}: "${x[3]}" is not in the English`);
+    }
+    const es = n.p.map(x => Array.isArray(x) ? x[0] : x).join(' ');
+    if (/\s{2}/.test(es) || !/[.?!]$/.test(es.trim())) bad(`${n.id}: Spanish looks malformed: ${es}`);
+  }
+  if (NATURAL.length < 20) bad('NATURAL has under 20 sentences');
+}
 
 // ---- pasado (Indefinido o imperfecto) ----
 {

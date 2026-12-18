@@ -44,9 +44,20 @@ def shot(pg, name):
     if OUT: pg.screenshot(path=os.path.join(OUT, name))
 
 
+ENTER = "() => document.querySelector('#inp').dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter'}))"
+
+
 def type_answer(pg, ans):
-    pg.fill('#inp', ans)
-    pg.press('#inp', 'Enter')
+    # every game answers by options now and hides the box: put the answer in and send Enter directly (fast)
+    pg.evaluate("v => { document.querySelector('#inp').value = v; }", ans)
+    pg.evaluate(ENTER)
+
+
+def pick_first(pg, scope):
+    """options start hidden behind 👀 Ver opciones: show them, then tap the first one twice"""
+    v = pg.locator(f'{scope} .vshow')
+    if v.count(): v.first.click()
+    pg.locator(f'{scope} .opt').first.click(); pg.locator(f'{scope} .opt').first.click()
 
 
 def play_tarjetas(pg, name='', fails=None):
@@ -55,6 +66,7 @@ def play_tarjetas(pg, name='', fails=None):
         if modal(pg): return True
         type_answer(pg, pg.evaluate(SOLVE_CARD)[0])
         if i == 0 and fails is not None:  # example sentences after the first answer
+            pg.wait_for_function("!document.querySelector('#fc').getAnimations().length")  # card flip done
             if pg.locator('.exs p').count() != 3: fails.append(f'{name}: tarjetas shows no 3 example sentences')
             if not fits(pg): fails.append(f'{name}: tarjetas with examples scrolls')
             shot(pg, f'{name}-tarjetas-ejemplos.png')
@@ -62,8 +74,7 @@ def play_tarjetas(pg, name='', fails=None):
             if pg.locator('.ctab').count() != 1: fails.append(f'{name}: tarjetas table toggle broken')
             if not fits(pg): fails.append(f'{name}: tarjetas with table scrolls')
             pg.click('#tview')
-            pg.focus('#inp')
-        pg.press('#inp', 'Enter')
+        pg.evaluate(ENTER)
     return modal(pg)
 
 
@@ -102,14 +113,11 @@ def play_bomba(pg, shoot=None, view='row', bots=2):
     return modal(pg)
 
 
-def play_rellena(pg, mode):
-    pg.evaluate(f"APP.launch('rellena', {{topic:'mix', mode:'{mode}'}})")
+def play_rellena(pg):
+    pg.evaluate("APP.launch('rellena', {topic:'mix'})")
     for _ in range(12):
         if modal(pg): return True
-        if mode == 'pick':
-            pg.locator('.opt').first.click(); pg.locator('.opt').first.click()
-        else:
-            type_answer(pg, 'xx')
+        pick_first(pg, '#opts')
         pg.click('#nx')
     return modal(pg)
 
@@ -131,21 +139,20 @@ def play_habla(pg, name):
     pg.evaluate("APP.launch('habla', {topic:'medico'})")
     for j in range(7):
         if modal(pg): return True
-        type_answer(pg, 'Te recomiendo que vayas al médico y que descanses' if j % 2 else 'no sé')
         if j == 0 and OUT: shot(pg, f'{name}-habla.png')
-        pg.press('#inp', 'Enter')
+        if not pg.locator('#res .vshow').count(): print('WARN habla options not hidden at first')
+        pick_first(pg, '#res')
+        if j == 0 and OUT: shot(pg, f'{name}-habla-say.png')
+        pg.click('#nx')
     return modal(pg)
 
 
-def play_quees(pg, name, mode):
-    pg.evaluate(f"APP.launch('quees', {{topic:'ciudad', mode:'{mode}'}})")
+def play_quees(pg, name):
+    pg.evaluate("APP.launch('quees', {topic:'ciudad'})")
     if OUT: shot(pg, f'{name}-quees.png')
     for j in range(12):
         if modal(pg): return True
-        if mode == 'pick':
-            pg.locator('#opts .opt').first.click(); pg.locator('#opts .opt').first.click()
-        else:
-            type_answer(pg, 'xx')
+        pick_first(pg, '#opts')
         if pg.locator('#pc:not([hidden]) .opt').count():
             pg.locator('#pc .opt').first.click(); pg.locator('#pc .opt').first.click()
             if j == 0 and OUT: shot(pg, f'{name}-quees-pc.png')
@@ -164,19 +171,28 @@ def play_pasado(pg, name):
     return modal(pg)
 
 
+def play_natural(pg, name):
+    """Como un nativo: reveal the options, tap one twice per blank, Siguiente after each sentence"""
+    pg.evaluate("APP.launch('natural', {diff:'normal'})")
+    for j in range(60):
+        if modal(pg): return True
+        if pg.locator('#nx').is_visible():
+            if j < 6 and OUT: shot(pg, f'{name}-natural-done.png')
+            pg.click('#nx'); continue
+        if pg.locator('#opts .vshow').count(): pg.click('#opts .vshow')
+        if j == 0 and OUT: shot(pg, f'{name}-natural.png')
+        if j == 0 and not fits(pg): return False
+        pg.locator('#opts .opt').first.click(); pg.locator('#opts .opt').first.click()
+    return modal(pg)
+
+
 def play_help(pg, name, fails):
-    """help bar: stem + ending chips, multiple choice, and the Repaso window"""
-    pg.evaluate("APP.S.set.help='stem'; APP.launch('tarjetas', {tenses:['pret'], verbs:'irr', n:2})")
-    ans, t = pg.evaluate(SOLVE_CARD)
-    sp = pg.evaluate("([a,t]) => CORE.split(a,t)", [ans, t])
-    pg.locator(f'.hk[data-st="{sp["stem"]}"]').click()
-    if sp['end']: pg.locator(f'.hk[data-en="{sp["end"]}"]').click()
-    if name == 'phone': shot(pg, 'phone-tarjetas-stem.png')
-    if not fits(pg): fails.append(f'{name}: tarjetas with stem chips scrolls')
-    pg.click('#go')
-    if 'Correcto' not in pg.inner_text('#msg'): fails.append(f'{name}: stem chips did not build {ans} ({pg.input_value("#inp")})')
-    pg.click('#nx')
-    pg.locator('.hmb[data-hm="opts"]').click()
+    """help bar: options only, hidden behind 👀 Ver opciones; a wrong option opens the Repaso window"""
+    pg.evaluate("APP.launch('tarjetas', {tenses:['pret'], verbs:'irr', n:2})")
+    if pg.locator('.hmb').count(): fails.append(f'{name}: mode buttons still shown')
+    if pg.locator('.ho').count() or not pg.locator('#help .vshow').count(): fails.append(f'{name}: options not hidden behind Ver opciones')
+    if pg.locator('#inp').is_visible(): fails.append(f'{name}: text box visible')
+    pg.click('#help .vshow')
     ans = pg.evaluate(SOLVE_CARD)[0]
     b = pg.locator(f'.hk.ho[data-op="{ans}"]')
     b.click()
@@ -185,17 +201,19 @@ def play_help(pg, name, fails):
     b.click()
     if 'Correcto' not in pg.inner_text('#msg'): fails.append(f'{name}: option answer not accepted')
     pg.click('#nx')
-    pg.click('#reveal'); pg.click('#no'); pg.click('#rep')
+    pg.click('#help .vshow')
+    ans = pg.evaluate(SOLVE_CARD)[0]
+    k = pg.evaluate("a => [...document.querySelectorAll('.ho')].findIndex(b => b.textContent.trim() !== a)", ans)
+    pg.locator('.ho').nth(k).click(); pg.locator('.ho').nth(k).click()  # a wrong option
+    pg.click('#rep')
     time.sleep(0.6)  # test mode: lines appear every 30 ms
     if name == 'phone': shot(pg, 'phone-repaso.png')
     if pg.locator('.rr').count() != 6: fails.append(f'{name}: repaso did not show 6 lines')
     pg.click('#rNx')
-    if modal(pg) or not pg.locator('#reveal').is_visible(): fails.append(f'{name}: repaso did not return to the question')
-    if pg.locator('#inp').is_visible(): fails.append(f'{name}: text box visible in Opciones mode')
-    pg.locator('.hmb[data-hm="type"]').click()
-    type_answer(pg, pg.evaluate(SOLVE_CARD)[0])
+    if modal(pg) or not pg.locator('#help .vshow').count(): fails.append(f'{name}: repaso did not return to the question')
+    pg.click('#help .vshow')
+    b = pg.locator(f'.hk.ho[data-op="{pg.evaluate(SOLVE_CARD)[0]}"]'); b.click(); b.click()
     if 'Correcto' not in pg.inner_text('#msg'): fails.append(f'{name}: retry after repaso failed')
-    pg.evaluate("APP.S.set.help='type'")
 
 
 def fits(pg):
@@ -214,8 +232,7 @@ def main():
             pg.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
             pg.on('console', lambda m: m.type == 'error' and errors.append(f'{name} console: {m.text}'))
             pg.goto(f'http://127.0.0.1:{PORT}/index.html?test&seed=3&fuse=1500')
-            pg.wait_for_selector('.plan')
-            pg.evaluate("APP.S.set.help='type'")  # the games below fill #inp; Opciones (the default) hides it
+            pg.wait_for_selector('.tiles')
             if not fits(pg): fails.append(f'{name}: home scrolls')
             shot(pg, f'{name}-home.png')
             if not play_tarjetas(pg, name, fails): fails.append(f'{name}: tarjetas did not finish')
@@ -235,37 +252,30 @@ def main():
             if name == 'phone': pg.evaluate("APP.setup('bomba')"); shot(pg, 'phone-bomba-setup.png')
             if name == 'desk':  # the thrown bomb: with &anim the pass is animated even in test mode
                 pg.goto(f'http://127.0.0.1:{PORT}/index.html?test&anim&seed=3&fuse=60000')
-                pg.wait_for_selector('.plan')
-                pg.evaluate("APP.S.set.help='type'")
+                pg.wait_for_selector('.tiles')
                 pg.evaluate("APP.launch('bomba', {tenses:['pres'], verbs:'all', diff:'hard', bots:2, view:'ring'})")
-                pg.wait_for_selector('#bq .bigq')
+                pg.wait_for_function("document.querySelector('#bq .yt')?.textContent.includes('Tienes')", timeout=30000)
                 type_answer(pg, pg.evaluate(SOLVE_BIG))
                 if pg.evaluate("document.querySelector('#bpos').getAnimations().length") < 1: fails.append('desk: bomb was not thrown')
                 pg.evaluate("APP.home()")
-            if not play_rellena(pg, 'pick' if name == 'phone' else 'type'): fails.append(f'{name}: rellena did not finish')
+            if not play_rellena(pg): fails.append(f'{name}: rellena did not finish')
             if name == 'phone':
-                pg.evaluate("APP.launch('rellena', {topic:'subj-deseos', mode:'pick'})")
-                pg.locator('.opt').first.click()
+                pg.evaluate("APP.launch('rellena', {topic:'subj-deseos'})")
+                pg.click('#opts .vshow'); pg.locator('#opts .opt').first.click()
                 shot(pg, 'phone-rellena.png')
             if not play_empareja(pg, 'pic' if name == 'phone' else 'en', (lambda: shot(pg, 'phone-empareja.png')) if name == 'phone' else None):
                 fails.append(f'{name}: empareja did not finish')
             if not play_habla(pg, name): fails.append(f'{name}: habla did not finish')
-            if not play_quees(pg, name, 'pick' if name == 'phone' else 'type'): fails.append(f'{name}: quees did not finish')
+            if not play_quees(pg, name): fails.append(f'{name}: quees did not finish')
             if not play_pasado(pg, name): fails.append(f'{name}: pasado did not finish')
             if not fits(pg): fails.append(f'{name}: pasado screen scrolls')
+            if not play_natural(pg, name): fails.append(f'{name}: natural did not finish or scrolls')
             for g in ['habla', 'quees']:
                 pg.evaluate(f"APP.launch('{g}', {{topic:'casa', mode:'pick'}})")
                 if not fits(pg): fails.append(f'{name}: {g} screen scrolls')
-            # plan: finish all 4 of day 1, then move to day 2
+            # home: no day plan or streak box, just the games
             pg.evaluate("APP.home()")
-            st = pg.evaluate("APP.S.plan")
-            if st['done'] != [] and st['done'] is not None and any(st['done']): fails.append(f'{name}: plan marked done without plan launch')
-            pg.evaluate("APP.S.plan.done=[true,true,true,true]; APP.home()")
-            if pg.locator('#nextDay').count(): fails.append(f'{name}: day done with Habla still open')
-            pg.evaluate("APP.S.plan.done=[true,true,true,true,true]; APP.home()")
-            if pg.locator('#nextDay').count() != 1: fails.append(f'{name}: no next-day button')
-            pg.click('#nextDay')
-            if pg.evaluate("APP.S.plan.day") != 2: fails.append(f'{name}: day did not advance')
+            if pg.locator('.plan').count(): fails.append(f'{name}: day plan still on home')
             # ¿Quién eres?: pick Maieta; she is never a bot, and the choice is saved
             pg.evaluate("APP.home()"); pg.click('.wc[data-me="maieta"]')
             if pg.evaluate("APP.S.me") != 'maieta': fails.append(f'{name}: character pick not saved')

@@ -38,6 +38,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .act .ae{font-size:22px}.act b{display:block;font-size:14px}.act small{display:block;color:var(--muted);font-size:12px;line-height:1.2}
 .act.done{background:#d9f2e3}.act.done b::after{content:" ✓";color:var(--green)}
 .plan .btn{width:100%;margin-top:10px}
+.gh{margin:0;font-size:22px;text-align:center}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .tile{border:0;background:var(--paper);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center;text-align:left;box-shadow:0 2px 8px rgba(80,60,20,.1);min-height:64px}
 .who{background:var(--paper);border-radius:14px;padding:8px 10px;box-shadow:0 2px 8px rgba(80,60,20,.1)}.who h3{margin:0 0 6px;font-size:15px}
@@ -113,8 +114,10 @@ button{font:inherit;cursor:pointer;color:inherit}
 @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .bq{text-align:center;font-size:18px;margin-top:8px}.bq .yt{font-weight:800;font-size:15px;color:var(--muted);margin-bottom:2px}
 /* La bomba, Círculo view: seats round an ellipse (--sx/--sy = sin/cos of the seat angle), bomb thrown between them */
-.ring{--fs:min(84px,8dvh,16vw);--hw:calc(var(--fs) / 2 + 17px);--hh:calc(var(--fs) / 2 + 26px);position:relative;flex:1;min-height:200px;width:100%;max-width:680px;margin:0 auto}
-.ring::before{content:'';position:absolute;inset:var(--hh) var(--hw);border:3px dashed rgba(120,90,40,.2);border-radius:50%}
+.ring{--fs:min(84px,8dvh,16vw);--hw:calc(var(--fs) / 2 + 17px);--hh:calc(var(--fs) / 2 + 26px);position:relative;flex:1;min-height:260px;width:100%;max-width:760px;margin:0 auto}
+.ring::before{content:'';position:absolute;inset:var(--hh) var(--hw);border:4px dashed rgba(120,90,40,.38);border-radius:50%}
+/* the circle takes all the free height (no centring spacers) so it is big and passes are easy to follow */
+.main.g-bomba::before,.main.g-bomba::after{flex-grow:0;margin:0}
 .seats{position:absolute;inset:0}
 .ring .pl{position:absolute;left:calc(50% + (50% - var(--hw)) * var(--sx));top:calc(50% + (50% - var(--hh)) * var(--sy));transform:translate(-50%,-50%);padding:4px 6px;width:calc(var(--fs) + 30px);min-width:0;z-index:1}
 .ring .pl .av .face{width:var(--fs);height:var(--fs)}
@@ -134,7 +137,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .fhead .en{color:var(--muted);font-size:14px}.irr{color:var(--red);font-weight:700}
 .dots{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0}.dots .dn{font-style:normal;font-size:13px;color:var(--muted);font-weight:700;margin-left:4px}.dots span{width:11px;height:11px;border-radius:50%;background:#e2d6bf}
 .dots .d-ok{background:var(--green)}.dots .d-bad{background:var(--red)}.dots .d-now{background:var(--gold)}
-.ask{font-size:18px}.ask .pp{padding:2px 9px;border-radius:999px;background:#e7f1f7;color:var(--sea);font-weight:700}
+.ask{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:440px;margin:0 auto}.ask .at{color:var(--red)}.ask .pp{padding:2px 9px;border-radius:999px;background:#e7f1f7;color:var(--sea);font-weight:700}
 .ctab{margin:8px auto 0;border-collapse:collapse;font-size:14px}.ctab td{padding:2px 10px;text-align:left}.ctab td:first-child{color:var(--muted);text-align:right}
 .ctab tr.hl td{background:#fff1cc;font-weight:700}
 .exs{margin:8px 0 0;text-align:left;display:flex;flex-direction:column;gap:5px}
@@ -202,12 +205,18 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 .hq .topic{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .hqq{font-size:clamp(18px,2.8dvh,23px);font-weight:700;margin:6px 0;line-height:1.3}
 .hs{font-size:15px;color:var(--sea);font-weight:600}
-.hres{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.hres{flex:0 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .hk2{display:flex;flex-wrap:wrap;gap:6px}.hk2 div{padding:4px 10px;border-radius:9px;font-weight:600;font-size:14px}
 .hk2 .y{background:#d9f2e3;color:#0b5c35}.hk2 .n{background:#fde0e0;color:#8a1219}
 .hv{font-size:14px;color:var(--muted)}
 .hex{display:flex;flex-direction:column;gap:4px}.hex b{font-size:13px;color:var(--muted)}
 .exb{border:0;background:var(--paper);border-radius:10px;padding:7px 10px;text-align:left;font-size:15px;color:var(--ink);box-shadow:0 1px 4px rgba(80,60,20,.12)}
+/* habla read-aloud */
+.gap.cur{border-color:var(--gold);background:#fff6dc}.qen mark{background:#fff0b8;color:inherit;border-radius:4px;padding:0 2px}
+.vshow{grid-column:1/-1;width:100%}.opts .vshow,.hres>.vshow{border:2px dashed var(--line);background:#fff;border-radius:12px;padding:12px;font-size:17px;font-weight:700;color:var(--sea)}
+.opts.one{grid-template-columns:1fr}.opts.one .opt{font-size:15px;font-weight:500;text-align:left;padding:10px 12px;line-height:1.3}
+.tgt{font-size:clamp(18px,2.6dvh,22px);font-weight:600;line-height:1.4;background:var(--paper);border-radius:12px;padding:12px}
+.tgt .y{color:#0b5c35}.tgt .n{color:#b3261e;text-decoration:underline}
 #mic.on{background:var(--red);color:#fff;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.7}}
 /* ¿qué es? */
@@ -228,11 +237,12 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 <script src="content/vocab.js"></script>
 <script src="content/speak.js"></script>
 <script src="content/pasado.js"></script>
+<script src="content/natural.js"></script>
 <script src="content/plan.js"></script>
 <script>
 'use strict';
 /* ===== basics ===== */
-const BUILD = '2026-12-08 · v0.5.6';
+const BUILD = '2026-12-18 · v0.6.1';
 const C = CORE, Q = new URLSearchParams(location.search), TEST = Q.has('test');
 let rnd = Math.random;
 if (TEST) { let a = (+(Q.get('seed') || 1)) >>> 0; rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -308,7 +318,7 @@ const BOX = [0, 6e5, 864e5, 2592e5, 6048e5, 18144e5];
 function recForm(q, good) {
   const k = q.v.inf + '|' + q.t + '|' + q.p;
   const f = S.forms[k] || (S.forms[k] = { ok: 0, bad: 0, box: 0, due: 0 });
-  if (good) { f.ok++; if (H.used !== 'opts') f.box = Math.min(f.box + 1, 5); } else { f.bad++; f.box = 0; }
+  if (good) { f.ok++; f.box = Math.min(f.box + 1, 5); } else { f.bad++; f.box = 0; }
   f.due = Date.now() + BOX[f.box];
   const T = S.tense[q.t] || (S.tense[q.t] = { ok: 0, bad: 0 });
   good ? T.ok++ : T.bad++;
@@ -352,7 +362,8 @@ const GAMES = {
   empareja: { n: 'Empareja', e: '🧩', d: 'Vocabulario por temas' },
   habla: { n: 'Habla', e: '🎙️', d: 'Contesta en voz alta' },
   quees: { n: '¿Qué es?', e: '🖼️', d: 'Nombra el dibujo' },
-  pasado: { n: 'Indefinido o imperfecto', e: '⏳', d: 'Elige el pasado natural' }
+  pasado: { n: 'Indefinido o imperfecto', e: '⏳', d: 'Elige el pasado natural' },
+  natural: { n: 'Como un nativo', e: '🗣️', d: 'Del inglés al español natural' }
 };
 const gName = id => id === 'mix' ? 'Mezcla de todo' : (GRAMMAR_TOPICS.find(t => t.id === id) || {}).name || id;
 const vName = id => (VOCAB_TOPICS.find(t => t.id === id) || {}).name || id;
@@ -386,7 +397,7 @@ const bigQ = q => `<div class="bigq"><span class="bp">${C.PERS[q.p]}</span><span
 const qLabel = q => `<span class="q"><b>${esc(q.v.inf)}</b>${pron(q.p)}<em>${C.T_SHORT[q.t]}</em></span>`;
 function grade(val, a, alts) { const r = C.check(val, a, alts); return { r, good: r === 'ok' || (r === 'accent' && !S.set.strict) }; }
 function fb(g, a) {
-  if (g.r === 'ok') return `<span class="fb ok">✓ ¡Correcto! <b>${esc(a)}</b></span>`;
+  if (g.r === 'ok') return `<span class="fb ok">✓ ¡Correcto! <b>${esc(a)}</b>${/[áéíóúü]/.test(a) ? ' · ¡bien la tilde! 👏' : ''}</span>`;
   if (g.r === 'accent') return `<span class="fb warn">${g.good ? '✓ Casi' : '✗ Falta el acento'}: <b>${esc(a)}</b></span>`;
   return `<span class="fb bad">✗ Era <b>${esc(a)}</b></span>`;
 }
@@ -403,7 +414,7 @@ function wireAns(onSubmit) {
     b.onpointerdown = e => e.preventDefault();
     b.onclick = () => { const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s; inp.value = inp.value.slice(0, s) + b.dataset.k + inp.value.slice(en); inp.focus(); inp.setSelectionRange(s + 1, s + 1); };
   });
-  H.inp = inp; H.submit = onSubmit; H.q = null; H.on = false;
+  H.inp = inp; H.submit = onSubmit; H.q = null; H.on = false; H.noHide = false;
   $('#help').onpointerdown = e => { if (e.target.closest('button')) e.preventDefault(); };
   $('#help').onclick = helpTap;
   drawHelp();
@@ -413,14 +424,17 @@ function wireAns(onSubmit) {
 
 /* help bar above the answer box: ✍️ type · 🧩 stem + ending chips · 🔢 multiple choice.
    helpQ(q) with a verb prompt {v,t,p,a}, a gap-fill {a, o:[wrong options]}, or null (not your turn).
-   H.used = 'stem' | 'opts' after a chip or option was used (opts: a right answer does not move the form up a box). */
+   H.used = 'stem' | 'opts' after a chip or option was used (every game answers by options now, so a right option answer moves the form up a box like any other). */
 const H = { q: null, used: '', sel: null, c: null, end: '' };
+// options start hidden: think of the answer first, then tap to see them
+const VSHOW = '<button class="hk vshow" data-show="1">👀 Ver opciones</button>';
+function veil(el, draw) { el.innerHTML = VSHOW; el.querySelector('.vshow').onclick = () => { snd('pop'); draw(); }; }
 const HMODES = [['type', '✍️', 'Escribir'], ['stem', '🧩', 'Raíz'], ['opts', '🔢', 'Opciones']];
-const helpMode = () => S.set.help || 'opts';
+const helpMode = () => 'opts'; // every game answers by options now (✍️/🧩 modes removed 2026-12-18; S.set.help no longer used)
 function helpQ(q) {
   H.on = true;
   if (q === H.q && q) return;
-  H.q = q; H.used = ''; H.sel = null; H.end = ''; H.c = null;
+  H.q = q; H.used = ''; H.sel = null; H.end = ''; H.c = null; H.show = H.noHide;
   if (q && q.v) H.c = { ...C.chips(q.v, q.t, q.p, rnd), opts: C.choices(q.v, q.t, q.p, rnd), cmp: q.t === 'perf' || q.t === 'plus' };
   else if (q) {
     let o = shuffle([q.a, ...(q.o || [])]).slice(0, 4); if (!o.includes(q.a)) o[0] = q.a;
@@ -433,7 +447,7 @@ function helpQ(q) {
 function drawHelp() {
   const el = $('#help'); if (!el) return;
   const m = helpMode(), c = H.c;
-  const seg = `<div class="hm">${HMODES.map(([k, e, n]) => `<button class="hmb ${m === k ? 'on' : ''}" data-hm="${k}" title="${n}" aria-label="${n}">${e}</button>`).join('')}</div>`;
+  const seg = '' && `<div class="hm">${HMODES.map(([k, e, n]) => `<button class="hmb ${m === k ? 'on' : ''}" data-hm="${k}" title="${n}" aria-label="${n}">${e}</button>`).join('')}</div>`;
   let row = '', more = '';
   if (!c) row = '';
   else if (m === 'type') row = `<span class="htip">Ayuda: 🧩 raíz · 🔢 opciones</span>`;
@@ -442,8 +456,10 @@ function drawHelp() {
     row = c.stems.map(s => `<button class="hk ${H.sel === 's:' + s ? 'on' : ''}" data-st="${esc(s)}">${esc(s.trim())}${dash || c.gap ? '‑' : ''}</button>`).join('');
     if (c.ends.length && c.right.end) more = `<div class="hrow hends">${c.ends.map(e => `<button class="hk end ${H.end === e ? 'on' : ''}" data-en="${esc(e)}">${dash ? '‑' : ''}${esc(e)}</button>`).join('')}</div>`;
   } else {
-    row = `<span class="htip">Toca una y otra vez para confirmar</span>`;
-    more = `<div class="hopts">${c.opts.map(x => `<button class="hk ho ${H.sel === 'o:' + x ? 'on' : ''}" data-op="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+    const trap = new Set(c.opts.map(C.plain)).size < c.opts.length;
+    row = `<span class="htip">${trap ? '⚠️ Ojo con la tilde · ' : ''}Toca una y otra vez para confirmar</span>`;
+    if (!H.show) { row = ''; more = `<div class="hopts">${VSHOW}</div>`; }
+    else more = `<div class="hopts">${c.opts.map(x => `<button class="hk ho ${H.sel === 'o:' + x ? 'on' : ''}" data-op="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   }
   el.innerHTML = `<div class="hrow">${seg}<div class="hc">${row}</div></div>${more}`;
   // options mode: no text box (no keyboard, nothing shifts); chips mode: box shows the built word but is read-only
@@ -455,7 +471,7 @@ function drawHelp() {
 function helpTap(e) {
   const b = e.target.closest('button'); if (!b) return;
   const inp = H.inp, d = b.dataset;
-  if (d.hm) { S.set.help = d.hm; save(); H.sel = null; drawHelp(); snd('pop'); }
+  if (d.show) { H.show = true; snd('pop'); drawHelp(); }
   else if (d.st != null) { inp.value = d.st; H.end = ''; H.sel = 's:' + d.st; H.used = H.used || 'stem'; drawHelp(); }
   else if (d.en != null) {
     let v = inp.value; if (H.end && v.endsWith(H.end)) v = v.slice(0, -H.end.length);
@@ -509,24 +525,13 @@ function startAct(i) {
 
 /* ===== home ===== */
 function home() {
-  const d = S.plan.day, P = dayPlan(d), A = dayActs(d), done = S.plan.done || [];
-  const all = A.every((a, i) => done[i]);
-  const ronda = d > PLAN.length ? ` · ronda ${Math.ceil(d / PLAN.length)}` : '';
-  const today = S.log[dkey()] || 0;
   screen(`¡Vamos! <small>español B1</small>`, `
-    <section class="plan">
-      <div class="plan-h"><span class="day">Día ${d}${ronda}</span><span>🔥 ${streak()} ${streak() === 1 ? 'día' : 'días'} · ${today} hoy</span></div>
-      <h2>${esc(P.title)}</h2>
-      <div class="acts">${A.map((a, i) => `<button class="act ${done[i] ? 'done' : ''}" data-act="${i}"><span class="ae">${GAMES[a.k].e}</span><span><b>${GAMES[a.k].n}</b><small>${esc(a.sub)}</small></span></button>`).join('')}</div>
-      ${all ? `<button class="btn gold" id="nextDay">🎉 ¡Día completado! Empezar el día ${d + 1} →</button>` : ''}
-    </section>
+    <h2 class="gh">Juegos</h2>
     <section class="tiles">${Object.entries(GAMES).map(([k, g]) => `<button class="tile ${g.soon ? 'soon' : ''}" data-g="${k}"><span class="te">${g.e}</span><span><b>${g.n}</b><small>${g.d}</small></span></button>`).join('')}</section>
     <section class="who"><h3>¿Quién eres?</h3><div class="whos">${CAST.map(c => `<button class="wc ${c === meC() ? 'on' : ''}" data-me="${c.id}">${c.e}<span>${esc(c.n)}</span></button>`).join('')}</div></section>
     <nav class="foot"><button class="btn alt" id="toProg">📈 Progreso</button><button class="btn alt" id="toSet">⚙️ Ajustes</button></nav>
     <div class="stamp">${BUILD}</div>`, { back: false });
-  $$('.act').forEach(b => b.onclick = () => startAct(+b.dataset.act));
   $$('.tile').forEach(b => b.onclick = () => { if (!GAMES[b.dataset.g].soon) setup(b.dataset.g); });
-  if (all) $('#nextDay').onclick = () => { S.plan.day++; S.plan.done = []; save(); snd('win'); home(); };
   $$('.wc').forEach(b => b.onclick = () => { S.me = b.dataset.me; save(); snd('pop'); $$('.wc').forEach(x => x.classList.toggle('on', x === b)); });
   $('#toProg').onclick = progress;
   $('#toSet').onclick = settings;
@@ -546,23 +551,24 @@ const F = {
   diff: { l: 'Dificultad del bot', opts: () => Object.entries(C.BOTS).map(([k, b]) => [k, `${b.name} <small>acierta ~${Math.round(b.acc * 100)}%</small>`]) },
   bots: { l: 'Rivales', opts: () => Array.from({ length: CAST.length - 1 }, (_, i) => [i + 1, i + 2 === CAST.length ? `${i + 1} <small>todos</small>` : String(i + 1)]) },
   view: { l: 'Vista', opts: () => [['row', '➖ Fila'], ['ring', '⭕ Círculo']] },
-  n: { l: 'Tarjetas por sesión', opts: () => [[6, '6'], [8, '8'], [12, '12'], [16, '16']] },
+  n: { l: 'Preguntas por sesión (3 por verbo)', opts: () => [[4, '12'], [6, '18'], [8, '24'], [12, '36'], [16, '48']] },
   gtopic: { l: 'Tema', key: 'topic', col: 1, opts: () => GRAMMAR_TOPICS.map(t => [t.id, `${esc(t.name)} <small>${esc(t.sub)}</small>`]).concat([['mix', 'Mezcla de todo <small>todos los temas</small>']]) },
   vtopic: { l: 'Tema', key: 'topic', col: 1, opts: () => VOCAB_TOPICS.map(t => [t.id, `${t.e} ${esc(t.name)}`]) },
   mode: { l: 'Responder', opts: () => [['type', '⌨️ Escribir'], ['pick', '👆 Elegir']] },
   qmode: { l: 'Responder', key: 'mode', opts: () => [['type', SR ? '⌨️ Escribir o 🎙️ decir' : '⌨️ Escribir'], ['pick', '👆 Elegir']] },
   emode: { l: 'Emparejar con', opts: () => [['en', '🇬🇧 Inglés'], ['pic', '🖼️ Dibujos']] }
 };
-const FIELDS = { tarjetas: ['tenses', 'verbs', 'n'], tres: ['tenses', 'verbs', 'diff'], bomba: ['tenses', 'verbs', 'diff', 'bots'], rellena: ['gtopic', 'mode'], empareja: ['vtopic', 'emode'], habla: ['vtopic'], quees: ['vtopic', 'qmode'], pasado: [] };
+const FIELDS = { tarjetas: ['tenses', 'verbs', 'n'], tres: ['tenses', 'verbs', 'diff'], bomba: ['tenses', 'verbs', 'diff', 'bots'], rellena: ['gtopic'], empareja: ['vtopic', 'emode'], habla: ['vtopic'], quees: ['vtopic'], pasado: [], natural: ['diff'] };
 const INTRO = {
   tarjetas: 'Cada verbo sale en 3 formas (1 de 3, 2 de 3…), mezcladas con los otros verbos. Lo que fallas vuelve antes.',
   tres: 'Elige casilla y conjuga para ganarla. Si fallas, el bot puede robártela (y al revés).',
   bomba: 'Conjuga bien para pasar la bomba. Nadie sabe cuándo explota… ¡3 vidas!',
   rellena: '10 frases con hueco. Después de cada una, verás por qué.',
   empareja: 'Toca una palabra y luego su pareja. Cada error suma 3 segundos.',
-  habla: '5 preguntas en voz alta. Contesta hablando (🎙️) o escribiendo: la app busca las palabras y estructuras clave y te enseña ejemplos.',
+  habla: '5 preguntas. Elige la respuesta que va con la pregunta y después léela en voz alta (🎙️): la app te dice qué palabras ha oído.',
+  natural: '6 frases en inglés. Construye la versión natural en español trozo a trozo: piensa cómo lo dirías, luego elige entre la natural, la traducción literal y un fallo típico. Juegas contra un bot.',
   pasado: '10 frases con un verbo en pasado: ¿indefinido o imperfecto? Elige el más natural. Después verás la traducción y el porqué. Lo que fallas vuelve antes.',
-  quees: '10 dibujos del tema: di o escribe qué es (con el artículo, si puedes). En la ciudad, di también si es una ventaja o una desventaja.'
+  quees: '10 dibujos del tema: piensa qué es y después mira las opciones. En la ciudad, di también si es una ventaja o una desventaja.'
 };
 function setup(k) {
   const o = Object.assign(defaults(k), S.setup[k] || {});
@@ -587,7 +593,7 @@ function setup(k) {
   };
   draw();
 }
-function launch(k, o) { ({ tarjetas: playTarjetas, tres: playTres, bomba: playBomba, rellena: playRellena, empareja: playEmpareja, habla: playHabla, quees: playQuees, pasado: playPasado })[k](o); }
+function launch(k, o) { ({ tarjetas: playTarjetas, tres: playTres, bomba: playBomba, rellena: playRellena, empareja: playEmpareja, habla: playHabla, quees: playQuees, pasado: playPasado, natural: playNatural })[k](o); }
 
 /* end-of-game window; marks the plan activity done */
 function endModal(k, o, { e, title, lines = [] }) {
@@ -646,15 +652,14 @@ function playTarjetas(o) {
   const missed = [];
   screen('🃏 Tarjetas', `<div class="prog" id="prog"></div><div class="fcard flip" id="fc"></div><div class="sp"></div>
     <div class="panel"><div id="msg" class="msg"></div>${ansBox()}
-    <div class="row2"><button class="btn alt" id="reveal">No lo sé · ver</button><button class="btn alt" id="rep" hidden>📖 Repaso</button><button class="btn" id="nx" hidden>Siguiente →</button></div>
-    <div class="row2" id="self" hidden><button class="btn bad" id="no">✗ No lo sabía</button><button class="btn good" id="yes">✓ Lo sabía</button></div></div>`, { cls: 'g-tar' });
-  const inp = wireAns(v => { if (state === 'shown') return next(); if (state === 'ask' && v.trim()) answer(v); });
+    <div class="row2"><button class="btn alt" id="rep" hidden>📖 Repaso</button><button class="btn" id="nx" hidden>Siguiente →</button></div></div>`, { cls: 'g-tar' });
+  const inp = wireAns(v => { if (state === 'shown') return next(); if (state === 'ask') answer(v); });
   const cur = () => deck[ci].qs[qi];
   function card() {
     const c = deck[ci], q = cur();
     $('#fc').innerHTML = `<div class="fhead"><div class="inf">${esc(c.v.inf)}</div><div class="en">${esc(c.v.en)}${C.isIrregular(c.v) ? ' · <span class="irr">irregular</span>' : ''}</div></div>
       <div class="dots">${c.qs.map((x, j) => `<span class="${j === qi ? 'd-now' : 'res' in x ? (x.res ? 'd-ok' : 'd-bad') : ''}"></span>`).join('')}<em class="dn">${qi + 1} de ${c.qs.length}</em></div>
-      <div class="ask">${pron(q.p)} · <b>${C.T_NAME[q.t]}</b></div><div id="tbl"></div>`;
+      <div class="ask"><b class="at">${C.T_NAME[q.t]}</b>${pron(q.p)}</div><div id="tbl"></div>`;
     $('#prog').innerHTML = progBar(si, seq.length);
     helpQ(q);
   }
@@ -674,20 +679,12 @@ function playTarjetas(o) {
     const q = cur(), g = grade(v, q.a); mark(g.good);
     if (q.retry) snd(g.good ? 'ok' : 'bad');
     state = 'shown'; $('#msg').innerHTML = fb(g, q.a); table(); helpQ(null);
-    $('#nx').hidden = false; $('#reveal').hidden = true; $('#rep').hidden = g.good || q.retry;
+    $('#nx').hidden = false; $('#rep').hidden = g.good || q.retry;
   }
-  $('#reveal').onclick = () => {
-    if (state !== 'ask') return;
-    const q = cur(); $('#msg').innerHTML = `<span class="fb warn"><b>${esc(q.a)}</b></span>`; table(); helpQ(null); $('#reveal').hidden = true;
-    if (q.retry) { state = 'shown'; $('#nx').hidden = false; return; }
-    state = 'self'; $('#self').hidden = false;
-  };
-  $('#yes').onclick = () => { mark(true); next(); };
-  $('#no').onclick = () => { mark(false); state = 'shown'; $('#self').hidden = true; $('#rep').hidden = false; $('#nx').hidden = false; };
   $('#rep').onclick = () => repaso(cur(), () => {
     const q = cur(); q.retry = true; state = 'ask'; inp.value = '';
     $('#msg').innerHTML = '<span class="fb">¿Listo? Otra vez 💪</span>'; $('#tbl').innerHTML = '';
-    $('#rep').hidden = true; $('#nx').hidden = true; $('#reveal').hidden = false;
+    $('#rep').hidden = true; $('#nx').hidden = true;
     helpQ(null); helpQ(q); inp.focus();
   });
   $('#nx').onclick = next;
@@ -695,7 +692,7 @@ function playTarjetas(o) {
     if (++si >= seq.length) return finish();
     [ci, qi] = seq[si];
     const fc = $('#fc'); fc.classList.remove('flip'); void fc.offsetWidth; fc.classList.add('flip');
-    state = 'ask'; inp.value = ''; $('#msg').innerHTML = ''; $('#nx').hidden = true; $('#self').hidden = true; $('#rep').hidden = true; $('#reveal').hidden = false;
+    state = 'ask'; inp.value = ''; $('#msg').innerHTML = ''; $('#nx').hidden = true; $('#rep').hidden = true;
     card(); inp.focus();
   }
   function finish() {
@@ -844,7 +841,7 @@ function playBomba(o) {
   const top = ring ? `<div class="ring" id="ring"><div class="seats" id="pl"></div><div class="bpos" id="bpos"><div class="bomb" id="bomb">💣</div></div></div><div class="bq" id="bq"></div><div id="msg" class="msg"></div>`
     : `<div class="players" id="pl"></div><div class="bombzone"><div class="bomb" id="bomb">💣</div><div class="bq" id="bq"></div><div id="msg" class="msg"></div></div>`;
   screen('💣 La bomba', `${top}<div class="panel">${ansBox('Conjuga y pasa la bomba…')}</div>`, { cls: 'g-bomba' + (ring ? ' ring-v' : '') + (P.length > 4 ? ' crowd' : '') + (P.length > 6 ? ' crowd2' : '') });
-  const inp = wireAns(submit);
+  const inp = wireAns(submit); H.noHide = true; // timed: no "Ver opciones" tap
   const say = h => { $('#msg').innerHTML = h; };
   const alive = () => P.map((p, i) => p.lives > 0 ? i : -1).filter(i => i >= 0);
   // throw to anyone else at random, slightly favouring players with more lives (weight = lives + 2)
@@ -936,7 +933,7 @@ function pickGram(topic, n) {
   return shuffle(out.slice(0, n));
 }
 function playRellena(o) {
-  const items = pickGram(o.topic, 10), pickMode = o.mode === 'pick';
+  const items = pickGram(o.topic, 10), pickMode = true; // typing removed 2026-12-18
   let i = 0, score = 0, state = 'ask', sel = null, opts = [];
   const missed = [];
   screen('✏️ Rellena', `<div class="prog" id="prog"></div><div class="sheet"><div class="topic">${esc(gName(o.topic))}</div><div class="sent" id="sent"></div><div class="why" id="why"></div></div>
@@ -959,7 +956,7 @@ function playRellena(o) {
   function ask() {
     const it = items[i]; state = 'ask'; sel = null;
     show(null); $('#why').textContent = ''; $('#msg').innerHTML = ''; $('#nx').hidden = true;
-    if (pickMode) { opts = shuffle([it.a, ...it.o]).slice(0, 4); if (!opts.includes(it.a)) opts[0] = it.a; opts = shuffle(opts); drawOpts(); $('#hint').hidden = false; }
+    if (pickMode) { opts = shuffle([it.a, ...it.o]).slice(0, 4); if (!opts.includes(it.a)) opts[0] = it.a; opts = shuffle(opts); veil($('#opts'), drawOpts); $('#hint').hidden = false; }
     else { inp.value = ''; helpQ({ a: it.a, o: it.o }); inp.focus(); }
   }
   function answer(v) {
@@ -1066,7 +1063,7 @@ function wireMic(inp, onDone, ok, label) {
     r.onerror = e => { err = e.error; };
     r.onend = () => {
       if (REC !== r) return; REC = null; idle();
-      if (err === 'not-allowed' || err === 'service-not-allowed') { b.hidden = true; $('#msg').innerHTML = '<span class="fb warn">Sin permiso para el micrófono: escribe tu respuesta</span>'; }
+      if (err === 'not-allowed' || err === 'service-not-allowed') { b.hidden = true; $('#msg').innerHTML = '<span class="fb warn">Sin permiso para el micrófono: léela en voz alta sin él</span>'; }
       else if (txt.trim()) onDone(txt);
       else $('#msg').innerHTML = '<span class="fb warn">No te he oído. Toca 🎙️ otra vez.</span>';
     };
@@ -1077,46 +1074,75 @@ function wireMic(inp, onDone, ok, label) {
 const bareEs = es => es.replace(/^(el|la|los|las) /, '');
 const vocKey = es => bareEs(es).replace(/^(estar|ser|tener|darle) /, '');
 
-/* ===== Habla (speaking) ===== */
+/* ===== Habla (speaking) =====
+   Pick the answer that fits the question (1 of the card's examples + 2 from other cards that fail
+   this card's key groups), then read the right one aloud: 🎙️ only has to match a sentence you can see. */
+const rdW = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+function readMatch(target, heard) { // one true/false per word of target
+  const pool = rdW(heard);
+  return target.split(/\s+/).map(w => { const k = rdW(w)[0]; if (!k) return true; const j = pool.indexOf(k); if (j < 0) return false; pool.splice(j, 1); return true; });
+}
 function playHabla(o) {
-  const cards = shuffle(SPEAK[o.topic] || SPEAK.medico).slice(0, 5), words = VOCAB[o.topic] || [];
-  let i = 0, state = 'ask', full = 0, parts = 0, tot = 0;
+  const deck = SPEAK[o.topic] || SPEAK.medico, cards = shuffle(deck).slice(0, 5);
+  let i = 0, state = 'pick', sel = null, opts = [], good = '', okSay = false, picked = 0, said = 0, full = 0, rightPick = false;
   screen('🎙️ Habla', `<div class="prog" id="prog"></div>
     <div class="card hq"><div class="topic">${esc(vName(o.topic))}</div><div class="hqq" id="q"></div><div class="hs" id="s"></div></div>
     <div class="hres" id="res"></div>
-    <div class="panel"><div id="msg" class="msg"></div><div class="row2"><button class="btn alt" id="rep">🔊 Escuchar</button><button class="btn gold" id="mic">🎙️ Hablar</button></div>${ansBox('Habla o escribe tu respuesta…')}<button class="btn" id="nx" hidden>Siguiente →</button></div>`);
-  const inp = wireAns(v => { if (state === 'shown') return next(); if (v.trim()) answer(v); });
-  $('#help').remove();
-  wireMic(inp, answer, () => state === 'ask', '🎙️ Hablar');
-  $('#rep').onclick = () => say(cards[i].q);
-  $('#res').onclick = e => { const b = e.target.closest('[data-say]'); if (b) say(b.dataset.say); };
+    <div class="panel"><div id="msg" class="msg"></div><div class="hint" id="hint"></div><div class="row2"><button class="btn alt" id="rep">🔊 Escuchar</button><button class="btn gold" id="mic">🎙️ Dilo</button></div><button class="btn" id="nx" hidden>Siguiente →</button></div>`);
+  const heard = { set value(t) { const h = $('#hd'); if (h) h.textContent = t ? '🎧 ' + t : ''; } };
+  wireMic(heard, check, () => state === 'say', '🎙️ Dilo');
+  const micOK = () => SR && !$('#mic').hidden;
+  $('#rep').onclick = () => say(state === 'pick' ? cards[i].q : good);
+  function drawOpts() {
+    $('#res').innerHTML = `<div class="opts one">${opts.map(x => `<button class="opt ${x === sel ? 'sel' : ''}">${esc(x)}</button>`).join('')}</div>`;
+    $$('#res .opt').forEach((b, j) => b.onclick = () => {
+      if (state !== 'pick') return;
+      if (sel === opts[j]) pick(opts[j]); else { sel = opts[j]; snd('pop'); drawOpts(); }
+    });
+  }
   function ask() {
-    const c = cards[i]; state = 'ask';
+    const c = cards[i]; state = 'pick'; sel = null; okSay = false;
+    good = shuffle(c.ex)[0];
+    const others = shuffle(deck.filter(d => d !== c)).map(d => d.ex.filter(e => C.speakCheck(e, c.k).includes(false)))
+      .filter(l => l.length).map(l => shuffle(l)[0]);
+    opts = shuffle([good, ...others.slice(0, 2)]);
     $('#prog').innerHTML = progBar(i, cards.length);
     $('#q').textContent = c.q; $('#s').textContent = '🎯 ' + c.s;
-    $('#res').innerHTML = `<div class="hint">${SR ? 'Toca 🎙️ y contesta en voz alta, o escribe.' : 'Escribe tu respuesta (aquí no hay micrófono).'} Usa la estructura 🎯 y palabras del tema.</div>`;
-    $('#msg').innerHTML = ''; $('#nx').hidden = true; inp.value = '';
-    say(c.q);
+    $('#msg').innerHTML = ''; $('#hint').textContent = '¿Qué respuesta va con la pregunta? Toca una y otra vez para confirmar.';
+    $('#mic').hidden = true; $('#nx').hidden = true;
+    veil($('#res'), drawOpts); say(c.q);
   }
-  function answer(v) {
-    if (state !== 'ask') return;
-    const c = cards[i], hit = C.speakCheck(v, c.k), n = hit.filter(Boolean).length, all = n === c.k.length;
-    state = 'shown'; inp.value = v; tot += c.k.length; parts += n; if (all) full++;
-    const used = words.filter(w => C.speakCheck(v, [vocKey(w.es)])[0]).map(w => w.es);
-    logAns(); save(); snd(all ? 'ok' : n ? 'pop' : 'bad');
-    $('#msg').innerHTML = all ? '<span class="fb ok">✓ ¡Muy bien! Lo has usado todo.</span>' : `<span class="fb ${n ? 'warn' : 'bad'}">${n} de ${c.k.length}: mira lo que falta</span>`;
-    $('#res').innerHTML = `<div class="hk2">${c.k.map((k, j) => `<div class="${hit[j] ? 'y' : 'n'}">${hit[j] ? '✓' : '✗'} ${esc(C.keyLabel(k))}</div>`).join('')}</div>
-      ${used.length ? `<div class="hv">📚 Palabras del tema: <b>${used.map(esc).join(', ')}</b></div>` : ''}
-      <div class="hex"><b>Ejemplos (toca para oír)</b>${c.ex.map(e => `<button class="exb" data-say="${esc(e)}">🔊 ${esc(e)}</button>`).join('')}</div>`;
-    $('#nx').hidden = false;
+  function pick(x) {
+    state = 'say'; rightPick = x === good; if (rightPick) picked++;
+    logAns(); save(); snd(rightPick ? 'ok' : 'bad');
+    $('#msg').innerHTML = rightPick ? '<span class="fb ok">✓ ¡Bien elegida!</span>' : '<span class="fb bad">✗ Esa contesta a otra pregunta. La buena es esta:</span>';
+    $('#res').innerHTML = `<div class="tgt" id="tgt">${good.split(/\s+/).map(w => `<span>${esc(w)}</span>`).join(' ')}</div><div class="hv" id="hd"></div>`;
+    if (SR) $('#mic').hidden = false;
+    $('#hint').textContent = SR ? 'Ahora léela en voz alta: toca 🎙️ Dilo.' : 'Ahora léela en voz alta (aquí no hay micrófono).';
+    $('#nx').hidden = false; say(good);
+  }
+  function check(t) {
+    if (state !== 'say') return;
+    const m = readMatch(good, t), r = m.filter(Boolean).length / m.length;
+    $$('#tgt span').forEach((s, j) => s.className = m[j] ? 'y' : 'n');
+    if (r >= 0.7) {
+      if (!okSay) { okSay = true; said++; }
+      snd('ok'); $('#msg').innerHTML = '<span class="fb ok">✓ ¡Muy bien dicho!</span>';
+      $('#hint').textContent = 'Puedes repetirla o seguir.';
+    } else {
+      snd('pop'); $('#msg').innerHTML = `<span class="fb warn">${r >= 0.4 ? 'Casi.' : 'Otra vez.'} Las palabras en rojo no las he oído: toca 🎙️ otra vez.</span>`;
+    }
   }
   function next() {
+    hush();
+    if (rightPick && (okSay || !micOK())) full++;
     i++;
     if (i < cards.length) return ask();
+    state = 'over';
     const k = 'hab:' + o.topic, best = Math.max(S.best[k] || 0, full); S.best[k] = best; save();
     snd(full >= 4 ? 'win' : 'pop');
     endModal('habla', o, { e: full >= 4 ? '🏆' : full >= 2 ? '🎉' : '💪', title: `${full} / ${cards.length} completas`,
-      lines: [`Has usado ${parts} de ${tot} cosas clave.`, `Tu mejor resultado en este tema: ${best}/${cards.length}`] });
+      lines: [`Bien elegidas: ${picked} de ${cards.length}.`, ...(micOK() ? [`Dichas en voz alta: ${said} de ${cards.length}.`] : []), `Tu mejor resultado en este tema: ${best}/${cards.length}`] });
   }
   $('#nx').onclick = next;
   ask();
@@ -1126,7 +1152,7 @@ function playHabla(o) {
    Picture: img/<topic>/<w.img> when the word has an img field, else the emoji on a coloured card.
    City words (pc '+'/'-') add a follow-up: ¿ventaja o desventaja? */
 function playQuees(o) {
-  const L = VOCAB[o.topic] || VOCAB.medico, items = shuffle(L).slice(0, 10), pickMode = o.mode === 'pick';
+  const L = VOCAB[o.topic] || VOCAB.medico, items = shuffle(L).slice(0, 10), pickMode = true; // typing/mic removed 2026-12-18
   let i = 0, score = 0, max = 0, state = 'ask', sel = null, opts = [], pcSel = null;
   const missed = [];
   screen('🖼️ ¿Qué es?', `<div class="prog" id="prog"></div><div class="pic" id="pic"></div><div class="qen" id="en"></div>
@@ -1164,7 +1190,7 @@ function playQuees(o) {
     $('#pic').innerHTML = W.img ? `<img src="img/${o.topic}/${encodeURIComponent(W.img)}" alt="">` : `<span>${W.e}</span>`;
     $('#en').textContent = ''; $('#msg').innerHTML = ''; $('#nx').hidden = true; $('#pc').hidden = true; $('#pc').innerHTML = '';
     const others = shuffle(L.filter(x => x !== W)).slice(0, 3).map(x => x.es);
-    if (pickMode) { opts = shuffle([W.es, ...others]); drawOpts(); $('#hint').hidden = false; }
+    if (pickMode) { opts = shuffle([W.es, ...others]); veil($('#opts'), drawOpts); $('#hint').hidden = false; }
     else { inp.value = ''; helpQ({ a: W.es, o: others }); inp.focus(); }
   }
   function answer(v) {
@@ -1242,6 +1268,77 @@ function playPasado(o) {
   ask();
 }
 
+/* ¿Cómo lo diría un nativo?: build the natural Spanish piece by piece (NATURAL from content/natural.js) */
+const natJoin = s => s.replace(/ ([,.?!:])/g, '$1').replace(/¿ /g, '¿');
+function playNatural(o) {
+  S.nat = S.nat || {};
+  const B = C.BOTS[o.diff] || C.BOTS.normal, bot = pickBots(1)[0];
+  const rank = x => { const st = S.nat[x.id]; return st ? (st.ok > st.bad ? 2 : 0) : 1; }; // missed first, then new, then mastered
+  const items = shuffle(NATURAL).sort((a, b) => rank(a) - rank(b)).slice(0, 6);
+  let i = 0, b = 0, sel = null, state = 'ask', mine = 0, theirs = 0, order = [], res = [];
+  const missed = [];
+  screen('🗣️ Como un nativo', `<div class="prog" id="prog"></div><div class="vs"><span class="me">${me().e} Tú · <b id="sm">0</b></span><span class="vsx">contra</span><span class="bo">${bot.e} ${esc(bot.n)} · <b id="sb">0</b></span></div>
+    <div class="sheet"><div class="topic">¿Cómo lo diría un nativo?</div><div class="qen" id="en"></div><div class="sent" id="sent"></div><div class="why" id="why"></div></div>
+    <div class="sp"></div><div class="panel"><div id="msg" class="msg"></div><div class="opts one" id="opts"></div><div class="hint" id="hint">Piénsalo en español, luego elige · toca y otra vez para confirmar</div><button class="btn" id="nx" hidden>Siguiente →</button></div>`);
+  const blanks = () => items[i].p.filter(Array.isArray);
+  function show() {
+    const it = items[i], done = state === 'done'; let k = -1;
+    $('#sent').innerHTML = natJoin(it.p.map(x => {
+      if (!Array.isArray(x)) return esc(x);
+      k++;
+      if (k < b || done) return `<span class="gap ${res[k] ? 'g' : 'b'}">${esc(x[0])}</span>`;
+      return k === b ? '<span class="gap cur">?</span>' : '<span class="gap">&nbsp;</span>';
+    }).join(' '));
+    const hl = done ? '' : blanks()[b][3], at = hl ? it.en.indexOf(hl) : -1;
+    $('#en').innerHTML = at < 0 ? esc(it.en) : esc(it.en.slice(0, at)) + '<mark>' + esc(hl) + '</mark>' + esc(it.en.slice(at + hl.length));
+    $('#prog').innerHTML = progBar(i, items.length);
+    $('#sm').textContent = mine; $('#sb').textContent = theirs;
+  }
+  function drawOpts() {
+    const x = blanks()[b];
+    $('#opts').innerHTML = order.map(j => `<button class="opt ${j === sel ? 'sel' : ''}" data-j="${j}">${esc(x[j])}</button>`).join('');
+    $$('#opts .opt').forEach(el => el.onclick = () => {
+      if (state !== 'ask') return;
+      const j = +el.dataset.j;
+      if (sel === j) answer(j); else { sel = j; snd('pop'); drawOpts(); }
+    });
+  }
+  function ask() {
+    state = 'ask'; sel = null; order = shuffle([0, 1, 2]);
+    show(); $('#nx').hidden = true; $('#hint').hidden = false;
+    veil($('#opts'), drawOpts);
+  }
+  function answer(j) {
+    const it = items[i], x = blanks()[b], good = j === 0;
+    res[b] = good;
+    good ? (mine++, snd('ok')) : snd('bad');
+    if (rnd() < B.acc) theirs++; // the bot's miss would be the word-for-word copy
+    logAns();
+    $('#msg').innerHTML = good ? '<span class="fb ok">¡Así se dice!</span>' : `<span class="fb bad">Mejor: ${esc(x[0])}</span>`;
+    $('#why').innerHTML = '💡 ' + esc(x[4]);
+    b++;
+    if (b < blanks().length) return ask();
+    state = 'done';
+    const st = S.nat[it.id] || (S.nat[it.id] = { ok: 0, bad: 0 });
+    res.every(Boolean) ? st.ok++ : (st.bad++, missed.push(it));
+    save(); show();
+    $('#opts').innerHTML = ''; $('#hint').hidden = true; $('#nx').hidden = false;
+  }
+  function next() {
+    i++; b = 0; res = []; $('#msg').innerHTML = ''; $('#why').textContent = '';
+    if (i < items.length) return ask();
+    const total = items.reduce((s, it) => s + it.p.filter(Array.isArray).length, 0), pct = Math.round(mine * 100 / total);
+    const best = Math.max(S.best.natural || 0, pct); S.best.natural = best; save();
+    const win = mine > theirs, tie = mine === theirs;
+    snd(win ? 'win' : 'pop');
+    endModal('natural', o, { e: win ? '🏆' : tie ? '🤝' : '💪', title: `${mine} – ${theirs}`,
+      lines: [win ? `¡Has ganado a ${esc(bot.n)}!` : tie ? 'Empate' : `Gana ${esc(bot.n)}`, `${mine} de ${total} trozos naturales (${pct}%) · tu mejor: ${best}%`]
+        .concat(missed.length ? ['Para repasar:<br>' + missed.slice(0, 3).map(x => esc(natJoin(x.p.map(y => Array.isArray(y) ? y[0] : y).join(' ')))).join('<br>')] : []) });
+  }
+  $('#nx').onclick = next;
+  ask();
+}
+
 /* ===== progress, settings, moving progress between devices ===== */
 function progress() {
   const W = weakForms().slice(0, 8);
@@ -1250,7 +1347,7 @@ function progress() {
   const gram = GRAMMAR_TOPICS.map(t => { const b = S.best['rel:' + t.id]; return `<div class="stat"><span>${esc(t.name)}</span><span>${b != null ? b + '/10' : '—'}</span></div>`; }).join('');
   const bots = ['tres', 'bomba'].map(g => Object.entries(C.BOTS).map(([k, b]) => { const R = S.bots[g + '-' + k]; return R ? `<div class="stat"><span>${GAMES[g].n} · ${b.name}</span><span>${R.w}G ${R.l}P${g === 'tres' ? ' ' + R.d + 'E' : ''}</span></div>` : ''; }).join('')).join('');
   screen('📈 Progreso', `
-    <div class="card"><div class="stat"><span>🔥 Racha</span><b>${streak()} días</b></div><div class="stat"><span>Respuestas hoy</span><b>${S.log[dkey()] || 0}</b></div><div class="stat"><span>Respuestas en total</span><b>${tot}</b></div><div class="stat"><span>Día del plan</span><b>${S.plan.day}</b></div></div>
+    <div class="card"><div class="stat"><span>🔥 Racha</span><b>${streak()} días</b></div><div class="stat"><span>Respuestas hoy</span><b>${S.log[dkey()] || 0}</b></div><div class="stat"><span>Respuestas en total</span><b>${tot}</b></div></div>
     <div class="card"><h3>Tus puntos débiles</h3>${W.length ? W.map(w => `<div class="weak">${esc(w.v.inf)} · ${C.PERS[w.p]} · ${C.T_SHORT[w.t]} → <b>${esc(C.conj(w.v, w.t, w.p))}</b> <small>(✗${w.f.bad} ✓${w.f.ok})</small></div>`).join('') + '<button class="btn gold" id="pw" style="width:100%;margin-top:8px">🃏 Practicar mis débiles</button>' : '<p>Aún nada. ¡Juega un poco y aquí verás lo que más fallas!</p>'}</div>
     <div class="card"><h3>Tiempos verbales</h3>${tense}</div>
     <div class="card"><h3>Rellena: mejor nota</h3>${gram}</div>
@@ -1260,19 +1357,14 @@ function progress() {
 function settings() {
   screen('⚙️ Ajustes', `
     <div class="card"><div class="stat"><span>Sonido</span><button class="chip ${S.set.sound ? 'on' : ''}" id="sSnd">${S.set.sound ? 'Sí' : 'No'}</button></div>
-    <div class="stat"><span>Ayuda al escribir<br><small>(también se cambia en cada juego)</small></span><button class="chip on" id="sHelp">${HMODES.find(x => x[0] === helpMode()).slice(1).join(' ')}</button></div>
-    <div class="stat"><span>Acentos estrictos<br><small>(sin acento = fallo)</small></span><button class="chip ${S.set.strict ? 'on' : ''}" id="sStr">${S.set.strict ? 'Sí' : 'No'}</button></div>
-    <div class="stat"><span>Día del plan</span><span><button class="chip" id="dm">−</button> <b>${S.plan.day}</b> <button class="chip" id="dp">+</button></span></div></div>
+    <div class="stat"><span>Acentos estrictos<br><small>(sin acento = fallo)</small></span><button class="chip ${S.set.strict ? 'on' : ''}" id="sStr">${S.set.strict ? 'Sí' : 'No'}</button></div></div>
     <div class="card"><h3>📲 Pasar progreso</h3><p style="margin:0 0 8px">Copia tu código aquí y pégalo en el otro dispositivo (portátil ↔ móvil).</p>
       <div class="row2"><button class="btn" id="exp">Copiar mi código</button><button class="btn alt" id="imp">Pegar un código</button></div>
       <textarea id="code" placeholder="Aquí aparece o se pega el código" hidden></textarea><div id="cmsg" class="msg"></div></div>
     <div class="card"><h3>Borrar todo</h3><button class="btn bad" id="rst">Borrar mi progreso</button></div>
     <div class="stamp">${BUILD}</div>`);
   $('#sSnd').onclick = () => { S.set.sound = !S.set.sound; save(); settings(); };
-  $('#sHelp').onclick = () => { const i = HMODES.findIndex(x => x[0] === helpMode()); S.set.help = HMODES[(i + 1) % 3][0]; save(); settings(); };
   $('#sStr').onclick = () => { S.set.strict = !S.set.strict; save(); settings(); };
-  $('#dm').onclick = () => { if (S.plan.day > 1) { S.plan.day--; S.plan.done = []; save(); settings(); } };
-  $('#dp').onclick = () => { S.plan.day++; S.plan.done = []; save(); settings(); };
   const ta = $('#code'), cm = $('#cmsg');
   $('#exp').onclick = async () => {
     const code = await exportCode(); ta.hidden = false; ta.value = code; ta.select();
